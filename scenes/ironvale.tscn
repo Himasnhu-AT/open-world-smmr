@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b6cyli60xthqk"]
+
+[ext_resource type="Script" uid="uid://beurlwpes8rba" path="res://scripts/world/world_root.gd" id="1_0s0pl"]
+
+[node name="Ironvale" type="Node3D" unique_id=1408984130]
+script = ExtResource("1_0s0pl")
