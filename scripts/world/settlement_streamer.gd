@@ -230,39 +230,48 @@ func _set_ranges(n: Node, range_end: float, is_prop: bool) -> void:
 		_set_ranges(ch, range_end, is_prop)
 
 
+## Split-rail fences, one mesh per 256 m chunk so distant chunks are culled by their own view distance.
 func _build_fences() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9
+	var chunks := {}
 	for line in _world.data.fences:
-		var prev := Vector3.INF
-		for pt in line:
-			var p := Vector3(pt[0], _world.height_at(pt[0], pt[2]), pt[2])
-			_box(st, p + Vector3(0, 0.62, 0), Vector3(0.14, 1.3, 0.14), rng.randf() * 0.3)
-			if prev != Vector3.INF:
-				for hgt in [0.55, 1.05]:
-					var a := prev + Vector3(0, hgt, 0)
-					var b := p + Vector3(0, hgt, 0)
-					var mid := (a + b) * 0.5
-					var dir := b - a
-					var yaw := atan2(dir.x, dir.z)
-					var pitch := -atan2(dir.y, Vector2(dir.x, dir.z).length())
-					_box(st, mid, Vector3(0.09, 0.11, dir.length() + 0.1), yaw, pitch)
-			prev = p
-	st.generate_normals()
-	var mi := MeshInstance3D.new()
-	mi.name = "Fences"
-	mi.mesh = st.commit()
+		if line.is_empty():
+			continue
+		var key := "%d:%d" % [int(floor(float(line[0][0]) / 256.0)), int(floor(float(line[0][2]) / 256.0))]
+		if not chunks.has(key):
+			chunks[key] = []
+		chunks[key].append(line)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.36, 0.28, 0.2)
 	mat.roughness = 0.95
 	mat.albedo_texture = load("res://assets/iv/textures/forest_color.jpg")
 	mat.uv1_triplanar = true
 	mat.uv1_scale = Vector3(2, 2, 2)
-	mi.material_override = mat
-	mi.visibility_range_end = 400.0
-	add_child(mi)
+	for key in chunks:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(key)
+		for line in chunks[key]:
+			var prev := Vector3.INF
+			for pt in line:
+				var p := Vector3(pt[0], _world.height_at(pt[0], pt[2]), pt[2])
+				_box(st, p + Vector3(0, 0.62, 0), Vector3(0.14, 1.3, 0.14), rng.randf() * 0.3)
+				if prev != Vector3.INF:
+					for hgt in [0.55, 1.05]:
+						var a := prev + Vector3(0, hgt, 0)
+						var b := p + Vector3(0, hgt, 0)
+						var dir := b - a
+						_box(st, (a + b) * 0.5, Vector3(0.09, 0.11, dir.length() + 0.1), atan2(dir.x, dir.z), -atan2(dir.y, Vector2(dir.x, dir.z).length()))
+				prev = p
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.name = "Fences_" + str(key).replace(":", "_")
+		mi.mesh = st.commit()
+		mi.material_override = mat
+		mi.visibility_range_end = 380.0
+		mi.visibility_range_end_margin = 30.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(mi)
 
 
 func _box(st: SurfaceTool, c: Vector3, size: Vector3, yaw: float, pitch: float = 0.0) -> void:

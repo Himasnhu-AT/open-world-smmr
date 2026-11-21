@@ -446,39 +446,101 @@ wallRing(CASTLE, 34, 2, 1.0);
 }
 log('walls', WALLS.length);
 
-// ------------------------------------------------------------------ 5. farm fields (+ fence lines)
+// ------------------------------------------------------------------ 5. farmland belts (+ fence lines, hedgerows)
+// Land use follows distance from each settlement: a belt of long strip fields and fenced pastures around it,
+// a ~260 m transition of meadows and hedgerows, then forest. farmR is where the farmland belt ends.
+const FARM_R = { city: 620, town: 420, village: 280, castle: 90 };
+for (const S of ALL_SITES) S.farmR = FARM_R[S.kind];
+const farmDist = (x, z) => { let m = 1e9; for (const S of ALL_SITES) m = Math.min(m, Math.hypot(x - S.x, z - S.z) - S.farmR); return m; };
 const fieldRects = [];
-for (const S of SETTLEMENTS) {
-  const want = S.kind === 'city' ? 10 : S.kind === 'town' ? 8 : 6;
-  let made = 0;
-  for (let t = 0; t < 400 && made < want; t++) {
-    const ang = rand(0, Math.PI * 2), rr = S.r + rand(30, 230); const x = S.x + Math.sin(ang) * rr, z = S.z + Math.cos(ang) * rr;
-    // orient along nearest road
-    let best = null, bd = 1e9, bi = 0, BR = null; for (const R of ROADS) for (let i = 1; i < R.pts.length - 1; i += 3) { const p = R.pts[i]; const d = Math.hypot(p[0] - x, p[2] - z); if (d < bd) { bd = d; best = i; BR = R; } }
-    const yaw = BR ? Math.atan2(BR.pts[best + 1][0] - BR.pts[best - 1][0], BR.pts[best + 1][2] - BR.pts[best - 1][2]) : rand(0, 6);
-    const r = { x, z, yaw, hw: rand(16, 30), hd: rand(35, 60) };
-    if (ALL_SITES.some(o => Math.hypot(o.x - x, o.z - z) < o.r + Math.max(r.hw, r.hd) + 10)) continue;
-    if (fieldRects.some(o => obbOverlap({ ...r, hw: r.hw + 6, hd: r.hd + 6 }, o))) continue;
-    let ok = true, mn = 1e9, mx = -1e9;
-    for (let u = -1; u <= 1; u += 0.5) for (let v = -1; v <= 1; v += 0.5) { const c = Math.cos(yaw), s = Math.sin(yaw); const px = x + u * r.hw * c + v * r.hd * s, pz = z - u * r.hw * s + v * r.hd * c; const h = hAt(px, pz); if (h < WATER + 2 || roadDist(px, pz) < 3) ok = false; mn = Math.min(mn, h); mx = Math.max(mx, h); }
-    if (!ok || mx - mn > 9) continue;
-    r.kind = rng() < 0.6 ? 1 : 2; // 1 plowed, 2 crop
-    fieldRects.push(r); made++;
-    FIELDS.push({ x: +x.toFixed(1), z: +z.toFixed(1), yaw: +yaw.toFixed(3), hw: +r.hw.toFixed(1), hd: +r.hd.toFixed(1), kind: r.kind });
-    // fences along the two long sides (polyline every 3 m)
-    for (const side of [-1, 1]) { if (rng() < 0.35) continue; const line = []; const c = Math.cos(yaw), s = Math.sin(yaw); for (let v = -r.hd; v <= r.hd; v += 3) { const px = x + side * (r.hw + 1.5) * c + v * s, pz = z - side * (r.hw + 1.5) * s + v * c; line.push([+px.toFixed(2), +hAt(px, pz).toFixed(2), +pz.toFixed(2)]); } FENCES.push(line); }
+const HEDGES = [];
+const REJ = { town: 0, far: 0, other: 0, water: 0, road: 0, slope: 0, building: 0, taken: 0 };
+const FG = 8, FGN = 4096 / FG;
+const fieldMask = new Uint8Array(FGN * FGN);   // 0 none, 1 crop field, 2 pasture
+const fmAt = (x, z) => { const i = Math.floor((x + HALF) / FG), j = Math.floor((z + HALF) / FG); return (i < 0 || j < 0 || i >= FGN || j >= FGN) ? 0 : fieldMask[j * FGN + i]; };
+function rectCells(r, pad, fn) {
+  const reach = Math.max(r.hw, r.hd) + pad; const c = Math.cos(r.yaw), s = Math.sin(r.yaw);
+  for (let z = r.z - reach; z <= r.z + reach; z += FG) for (let x = r.x - reach; x <= r.x + reach; x += FG) {
+    const dx = x - r.x, dz = z - r.z; const lx = dx * c - dz * s, lz = dx * s + dz * c;
+    if (Math.abs(lx) <= r.hw + pad && Math.abs(lz) <= r.hd + pad) { const i = Math.floor((x + HALF) / FG), j = Math.floor((z + HALF) / FG); if (i >= 0 && j >= 0 && i < FGN && j < FGN) fn(j * FGN + i); }
+  }
+}
+const FIELD_KINDS = [['plowed', 0.24], ['wheat', 0.32], ['green', 0.2], ['pasture', 0.24]];
+const pickKind = () => { let r = rng(); for (const [k, w] of FIELD_KINDS) { r -= w; if (r <= 0) return k; } return 'wheat'; };
+function fenceLine(ax, az, bx, bz) { const L = Math.hypot(bx - ax, bz - az); const n = Math.max(1, Math.round(L / 3)); const line = []; for (let k = 0; k <= n; k++) { const t = k / n; const px = ax + (bx - ax) * t, pz = az + (bz - az) * t; line.push([+px.toFixed(2), +hAt(px, pz).toFixed(2), +pz.toFixed(2)]); } FENCES.push(line); }
+for (const S of [...SETTLEMENTS, CASTLE]) {
+  // field grid follows the town grid, or the main road through the village
+  let a = GRIDS[S.id] ? GRIDS[S.id].a : 0;
+  if (!GRIDS[S.id]) { const R0 = ROADS.find(R => R.a === S.id || R.b === S.id); if (R0) { const pts = R0.a === S.id ? R0.pts : [...R0.pts].reverse(); const p = pts.find(q => Math.hypot(q[0] - S.x, q[2] - S.z) > S.r) || pts[pts.length - 1]; a = Math.atan2(p[0] - S.x, p[2] - S.z); } }
+  const u = [Math.sin(a), Math.cos(a)], v = [Math.cos(a), -Math.sin(a)];
+  const W = 30, L = 128, GAPW = 5, GAPL = 7;
+  const pu = L + GAPL, pv = W + GAPW;
+  const nU = Math.ceil(S.farmR / pu) + 1, nV = Math.ceil(S.farmR / pv) + 1;
+  for (let j = -nV; j <= nV; j++) {
+    const stagger = rand(-pu / 2, pu / 2);
+    for (let i = -nU; i <= nU; i++) {
+      const du0 = i * pu + stagger, dv = j * pv;
+      // try one long strip; if a road, lake shore or slope blocks it, try two half-length strips in the slot
+      const full = { du: du0, hw: rand(11, 16), hd: rand(48, 64), step: 24 };
+      const halves = [-1, 1].map(sgn => ({ du: du0 + sgn * pu / 4, hw: rand(10, 15), hd: rand(24, 30), step: 15 }));
+      const tryParcel = (cand) => {
+      const du = cand.du, hw = cand.hw, hd = cand.hd;
+      const x = S.x + u[0] * du + v[0] * dv, z = S.z + u[1] * du + v[1] * dv;
+      const yaw = a; // long side along u
+      const r = { x, z, yaw, hw, hd };
+      const cs = corners(r).slice(0, 4);
+      if (cs.some(([cx, cz]) => Math.hypot(cx - S.x, cz - S.z) < S.r + 18)) { REJ.town++; return null; }
+      if (Math.hypot(x - S.x, z - S.z) > S.farmR) { REJ.far++; return null; }
+      if (ALL_SITES.some(o => o !== S && cs.some(([cx, cz]) => Math.hypot(cx - o.x, cz - o.z) < o.r + 18))) { REJ.other++; return null; }
+      let mn = 1e9, mx = -1e9;
+      for (let uu = -1; uu <= 1; uu += 0.5) for (let vv = -1; vv <= 1; vv += 0.5) {
+        const c = Math.cos(yaw), s = Math.sin(yaw); const px = x + uu * hw * c + vv * hd * s, pz = z - uu * hw * s + vv * hd * c;
+        const h = hAt(px, pz); if (h < WATER + 1.5) { REJ.water++; return null; } if (roadDist(px, pz) < 2.5) { REJ.road++; return null; } mn = Math.min(mn, h); mx = Math.max(mx, h);
+      }
+      if (mx - mn > cand.step) { REJ.slope++; return null; }
+      if (rects.some(o => obbOverlap({ ...r, hw: hw + 3, hd: hd + 3 }, o))) { REJ.building++; return null; }
+      let taken = 0, total = 0; rectCells(r, 0, (k) => { total++; if (fieldMask[k]) taken++; });
+      if (taken > total * 0.1) { REJ.taken++; return null; }
+      return r;
+      };
+      const fullR = tryParcel(full);
+      let made = fullR ? [fullR] : halves.map(tryParcel).filter(Boolean);
+      for (const r of made) {
+      const { x, z, yaw, hw, hd } = r;
+      const kind = pickKind();
+      rectCells(r, 0, (k) => { fieldMask[k] = kind === 'pasture' ? 2 : 1; });
+      r.kind = kind; fieldRects.push(r);
+      FIELDS.push({ x: +x.toFixed(1), z: +z.toFixed(1), yaw: +yaw.toFixed(3), hw: +hw.toFixed(1), hd: +hd.toFixed(1), kind });
+      const c = Math.cos(yaw), s = Math.sin(yaw);
+      const P = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
+      if (kind === 'pasture') {
+        // fence on three sides, leaving one short side open as the gate
+        const e = 1.2, A = P(-hw - e, -hd - e), Bp = P(hw + e, -hd - e), C = P(hw + e, hd + e), D = P(-hw - e, hd + e);
+        fenceLine(A[0], A[1], Bp[0], Bp[1]); fenceLine(Bp[0], Bp[1], C[0], C[1]); fenceLine(D[0], D[1], A[0], A[1]);
+      } else if (rng() < 0.3) {
+        // hedgerow of oaks/birches along one long edge
+        const side = rng() < 0.5 ? -1 : 1;
+        for (let lz = -hd; lz <= hd; lz += rand(9, 15)) { if (rng() < 0.3) continue; const q = P(side * (hw + 3.5), lz); if (roadDist(q[0], q[1]) < 6) continue; HEDGES.push([q[0], q[1]]); }
+      }
+      }
+    }
   }
   // windmill on village/town outskirts
-  if (S.kind !== 'city' && rng() < 0.7) for (let t = 0; t < 60; t++) { const ang = rand(0, 6.28), rr = S.r + rand(25, 70); const b = addBuilding('buildings/windmill', S.x + Math.sin(ang) * rr, S.z + Math.cos(ang) * rr, rand(0, 6.28), S, { maxStep: 3 }); if (b) { S.buildings.push(b); break; } }
+  if (S.kind === 'town' || S.kind === 'village') if (rng() < 0.7) for (let t = 0; t < 60; t++) { const ang = rand(0, 6.28), rr = S.r + rand(25, 70); const b = addBuilding('buildings/windmill', S.x + Math.sin(ang) * rr, S.z + Math.cos(ang) * rr, rand(0, 6.28), S, { maxStep: 3 }); if (b) { S.buildings.push(b); break; } }
 }
 for (const id of ['kiefer', 'hochwald', 'velmark']) { const S = siteById[id]; for (let t = 0; t < 60; t++) { const ang = rand(0, 6.28), rr = S.r + rand(20, 60); const b = addBuilding('buildings/sawmill', S.x + Math.sin(ang) * rr, S.z + Math.cos(ang) * rr, rand(0, 6.28), S, { maxStep: 4 }); if (b) { S.buildings.push(b); break; } } }
 // watchtowers on high road points between settlements
 for (const R of ROADS) { if (R.pts.length < 120) continue; let bi = -1, bh = -1e9; for (let i = 30; i < R.pts.length - 30; i++) if (R.pts[i][1] > bh) { bh = R.pts[i][1]; bi = i; } const [x, , z] = R.pts[bi]; const tx = R.pts[bi + 1][0] - R.pts[bi - 1][0], tz = R.pts[bi + 1][2] - R.pts[bi - 1][2]; const tl = Math.hypot(tx, tz); const nx = tz / tl, nz = -tx / tl; addBuilding('buildings/watchtower', x + nx * (R.w / 2 + 9), z + nz * (R.w / 2 + 9), Math.atan2(-nx, -nz), null, { maxStep: 6 }); }
-log('fields', FIELDS.length, 'fences', FENCES.length);
+log('fields', FIELDS.length, Object.fromEntries(FIELD_KINDS.map(([k]) => [k, FIELDS.filter(f => f.kind === k).length])), 'fences', FENCES.length, 'hedge trees', HEDGES.length, 'rejected', JSON.stringify(REJ));
 
 // ------------------------------------------------------------------ 6. splat map (R road dirt, G cobble, B field (0.5 plowed / 1 crop), A forest floor)
 const SPL = new Uint8Array(N * N * 4);
-const forestRaw = (x, z) => smoothstep(-0.06, 0.24, fbm(nC, x / 900 + 40, z / 900 - 20, 4));
+// Forest density: zero in farmland belts, ramps up over ~260 m beyond them, with natural clearings and a treeline.
+const forestDensity = (x, z, h) => {
+  const ramp = smoothstep(0, 260, farmDist(x, z));
+  const clearing = smoothstep(0.28, 0.42, fbm(nC, x / 700 + 40, z / 700 - 20, 4));
+  return ramp * (1 - 0.85 * clearing) * (1 - smoothstep(380, 450, h));
+};
 for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
   const k = ID(i, j), x = WX(i), z = WX(j);
   const jit = fbm(nE, x / 6, z / 6, 2) * 0.9;
@@ -493,17 +555,17 @@ for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
   }
   { const d = Math.hypot(x - CASTLE.x, z - CASTLE.z); cobble = Math.max(cobble, 1 - smoothstep(28, 32, d + jit)); }
   SPL[k * 4] = Math.round(clamp(dirt, 0, 1) * 255); SPL[k * 4 + 1] = Math.round(clamp(cobble, 0, 1) * 255);
-  SPL[k * 4 + 3] = Math.round(forestRaw(x, z) * 255 * (1 - smoothstep(380, 440, H[k])));
+  SPL[k * 4 + 3] = Math.round(forestDensity(x, z, H[k]) * 255);
 }
 for (const f of fieldRects) {
   const reach = Math.max(f.hw, f.hd) + 3; const c = Math.cos(f.yaw), s = Math.sin(f.yaw);
-  forBox(f.x - reach, f.z - reach, f.x + reach, f.z + reach, (i, j, x, z, k) => { const dx = x - f.x, dz = z - f.z; const lx = dx * c - dz * s, lz = dx * s + dz * c; const e = Math.max(Math.abs(lx) - f.hw, Math.abs(lz) - f.hd); const w = 1 - smoothstep(-1.5, 1.0, e); if (w > 0) { SPL[k * 4 + 2] = Math.max(SPL[k * 4 + 2], Math.round(w * (f.kind === 1 ? 128 : 255))); SPL[k * 4 + 3] = Math.round(SPL[k * 4 + 3] * (1 - w)); } });
+  forBox(f.x - reach, f.z - reach, f.x + reach, f.z + reach, (i, j, x, z, k) => { const dx = x - f.x, dz = z - f.z; const lx = dx * c - dz * s, lz = dx * s + dz * c; const e = Math.max(Math.abs(lx) - f.hw, Math.abs(lz) - f.hd); const w = 1 - smoothstep(-1.5, 1.0, e); if (w > 0) { const code = { plowed: 85, green: 158, wheat: 255, pasture: 0 }[f.kind]; if (code) SPL[k * 4 + 2] = Math.max(SPL[k * 4 + 2], Math.round(w * code)); SPL[k * 4 + 3] = Math.round(SPL[k * 4 + 3] * (1 - w)); } });
 }
 log('splat');
 
 // ------------------------------------------------------------------ 7. vegetation + rocks
 const VEG = { 'nature/pine': [], 'nature/scots_pine': [], 'nature/oak': [], 'nature/oak_b': [], 'nature/pine_small': [], 'nature/birch_small': [], 'nature/rock_cluster': [], 'nature/boulder': [] };
-const inField = (x, z, pad) => fieldRects.some(f => { const c = Math.cos(f.yaw), s = Math.sin(f.yaw); const dx = x - f.x, dz = z - f.z; const lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) < f.hw + pad && Math.abs(lz) < f.hd + pad; });
+const inField = (x, z, pad) => fmAt(x, z) || (pad > 0 && (fmAt(x + pad, z) || fmAt(x - pad, z) || fmAt(x, z + pad) || fmAt(x, z - pad)));
 const nearSite = (x, z, pad) => ALL_SITES.some(S => Math.hypot(x - S.x, z - S.z) < S.r + pad);
 const nearBuilding = (x, z) => rects.some(r => Math.abs(x - r.x) < r.hw + r.hd + 3 && Math.abs(z - r.z) < r.hw + r.hd + 3 && obbOverlap({ x, z, yaw: 0, hw: 2.5, hd: 2.5 }, r));
 const TC = 9;
@@ -511,8 +573,9 @@ for (let gz = -HALF + 40; gz < HALF - 40; gz += TC) for (let gx = -HALF + 40; gx
   const x = gx + rand(0, TC), z = gz + rand(0, TC); const h = hAt(x, z); if (h < WATER + 1.2) continue;
   const sl = slopeAt(x, z); if (sl > 0.95) continue;
   const tl = 1 - smoothstep(380, 450, h);
-  let p = forestRaw(x, z) * tl * 0.9;
-  const meadowTree = 0.008 * (1 - forestRaw(x, z));
+  const fd = forestDensity(x, z, h);
+  let p = fd * 0.92;
+  const meadowTree = 0.006 * (1 - fd) * tl;
   if (rng() > p + meadowTree) continue;
   if (nearSite(x, z, 25) || inField(x, z, 5)) continue;
   let m; const r = rng();
@@ -524,6 +587,8 @@ for (let gz = -HALF + 40; gz < HALF - 40; gz += TC) for (let gx = -HALF + 40; gx
   if (roadDist(x, z) < 3 + CAT[m].w * sc * 0.42) continue;
   VEG[m].push([x, h - 0.15, z, rand(0, 6.283), sc]);
 }
+// hedgerows between fields
+for (const [x, z] of HEDGES) { const m = rng() < 0.6 ? 'nature/oak' : 'nature/birch_small'; const sc = rand(0.75, 1.05); if (inField(x, z, 0)) continue; VEG[m].push([x, hAt(x, z) - 0.15, z, rand(0, 6.28), sc]); }
 // avenues along roads between settlements
 for (const R of ROADS) { if (R.w < 4.5) continue; for (let i = 6; i < R.pts.length - 6; i += 4) { const [x, , z] = R.pts[i]; if (nearSite(x, z, 50)) continue; if (fbm(nE, x / 400, z / 400, 2) < 0.12) continue; const tx = R.pts[i + 1][0] - R.pts[i - 1][0], tz = R.pts[i + 1][2] - R.pts[i - 1][2]; const tl = Math.hypot(tx, tz); const nx = tz / tl, nz = -tx / tl; for (const side of [-1, 1]) { if (rng() < 0.2) continue; const am = rng() < 0.7 ? 'nature/oak' : 'nature/birch_small'; const sc = rand(0.85, 1.05); const off = R.w / 2 + 2.5 + CAT[am].w * sc * 0.42; const px = x + nx * side * off, pz = z + nz * side * off; if (inField(px, pz, 0) || roadDist(px, pz) < 2 + CAT[am].w * sc * 0.4) continue; VEG[am].push([px, hAt(px, pz) - 0.15, pz, rand(0, 6.28), sc]); } } }
 // rocks

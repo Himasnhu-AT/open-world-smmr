@@ -99,11 +99,16 @@ void fragment() {
 	col = mix(col, fc.rgb, fw);
 	tn = mix(tn, nrm(L_FOREST, p * TILE_FOREST), fw);
 
-	// Fields: plowed soil (~0.5 in B) and ripe crop (~1.0 in B).
-	float crop = smoothstep(0.7, 0.95, s.b);
-	float plow = smoothstep(0.05, 0.4, s.b) * (1.0 - crop);
-	col = mix(col, alb(L_FIELD, p * TILE_FIELD).rgb, plow);
-	tn = mix(tn, nrm(L_FIELD, p * TILE_FIELD), plow);
+	// Fields, by splat B: plowed soil (~0.33), green crop rows (~0.62), ripe wheat (1.0). Field edges pass through
+	// the lower bands briefly, which reads as a soil margin around each field.
+	float crop = smoothstep(0.8, 0.95, s.b);
+	float green = smoothstep(0.5, 0.56, s.b) * (1.0 - smoothstep(0.68, 0.74, s.b));
+	float plow = smoothstep(0.2, 0.27, s.b) * (1.0 - smoothstep(0.42, 0.48, s.b));
+	float soil = max(plow, green * 0.75);
+	col = mix(col, alb(L_FIELD, p * TILE_FIELD).rgb, soil);
+	tn = mix(tn, nrm(L_FIELD, p * TILE_FIELD), soil);
+	vec3 rows = mix(vec3(0.17, 0.26, 0.07), vec3(0.30, 0.40, 0.12), vnoise(p * 0.35));
+	col = mix(col, rows * (0.8 + 0.2 * sin(dot(p, vec2(2.3, 0.7)))), green * 0.65);
 	vec3 wheat = mix(vec3(0.62, 0.52, 0.28), vec3(0.72, 0.62, 0.34), vnoise(p * 0.5));
 	col = mix(col, wheat * (0.85 + 0.15 * sin(p.x * 3.1 + p.y * 0.4)), crop * 0.85);
 
