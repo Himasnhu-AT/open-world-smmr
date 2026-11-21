@@ -6,7 +6,7 @@ class_name Horse
 const WALK := 2.0
 const TROT := 6.5
 const GALLOP := 15.0
-const SADDLE_OFFSET := Vector3(0, 1.40, 0.02)
+const SADDLE_OFFSET := Vector3(0, 1.40, 0.2)
 ## Natural ground speed of the clips at playback speed 1 (m/s), used to keep hooves from sliding.
 const WALK_CLIP_SPEED := 1.7
 const GALLOP_CLIP_SPEED := 9.5
@@ -44,6 +44,11 @@ func setup(p_world: WorldData, p_input: AdventureInputReader, p_camera: ThirdPer
 	model.position.y = float(c.get("yOff", 0.0))
 	add_child(model)
 	ap = model.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	# The imported clips are play-once; locomotion and idles must loop or the legs freeze after one stride.
+	if ap:
+		for anim_name in ap.get_animation_list():
+			if anim_name in ["Walk", "Gallop", "Idle", "Idle_2", "Idle_Headlow", "Eating"]:
+				ap.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 	_tint(model)
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()

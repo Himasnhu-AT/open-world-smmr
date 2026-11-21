@@ -87,9 +87,9 @@ func _process(delta: float) -> void:
 				g.node = null
 	# incremental instancing, nearest group first
 	var budget := spawn_per_frame
-	var pending := _groups.filter(func(g): return g.node != null and g.cursor < g.jobs.size())
-	pending.sort_custom(func(a, b): return p.distance_to(a.center) < p.distance_to(b.center))
-	for g in pending:
+	var todo := _groups.filter(func(g): return g.node != null and g.cursor < g.jobs.size())
+	todo.sort_custom(func(a, b): return p.distance_to(a.center) < p.distance_to(b.center))
+	for g in todo:
 		while budget > 0 and g.cursor < g.jobs.size():
 			_build_job(g, g.jobs[g.cursor])
 			g.cursor += 1
