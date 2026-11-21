@@ -55,6 +55,10 @@ var _frame: int = 0
 var _rng := RandomNumberGenerator.new()
 
 
+func pending() -> int:
+	return _queue.size()
+
+
 func setup(world: WorldData, player: Node3D) -> void:
 	_world = world
 	_player = player

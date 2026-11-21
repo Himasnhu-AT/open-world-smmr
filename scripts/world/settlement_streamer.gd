@@ -18,6 +18,7 @@ var _groups: Array[Dictionary] = []
 var _scenes: Dictionary = {}
 var _parts: Dictionary = {}       # model key -> [{mesh, xf}]
 var _timer: float = 0.0
+var scanned: bool = false
 
 
 func setup(world: WorldData, target: Node3D) -> void:
@@ -71,6 +72,7 @@ func _process(delta: float) -> void:
 	var p := Vector2(_target.global_position.x, _target.global_position.z)
 	if _timer <= 0.0:
 		_timer = 0.5
+		scanned = true
 		for g in _groups:
 			var d := p.distance_to(g.center)
 			if g.node == null and d < g.load:
@@ -94,6 +96,15 @@ func _process(delta: float) -> void:
 			budget -= 1
 		if budget <= 0:
 			break
+
+
+## Number of batch/collision jobs still waiting in loaded groups.
+func pending() -> int:
+	var n := 0
+	for g in _groups:
+		if g.node != null:
+			n += g.jobs.size() - g.cursor
+	return n
 
 
 func _model_parts(key: String) -> Array:

@@ -21,6 +21,7 @@ var _hint: Label
 var _map: Control
 var _map_marker: Control
 var _current_place: String = ""
+var _mode: Label
 const INK := Color(0.93, 0.88, 0.76)
 const SHADOW := Color(0, 0, 0, 0.75)
 
@@ -48,13 +49,9 @@ func setup(p_world: WorldData, p_camera: ThirdPersonAdventureCamera, p_player: N
 	root.add_child(_compass)
 
 	_banner = _label(root, _title_font, 54, HORIZONTAL_ALIGNMENT_CENTER)
-	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_banner.position = Vector2(-500, 120)
-	_banner.size = Vector2(1000, 70)
+	_place(_banner, 0.5, 0.0, -500, 120, 1000, 70)
 	_banner_sub = _label(root, _body_font, 24, HORIZONTAL_ALIGNMENT_CENTER)
-	_banner_sub.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_banner_sub.position = Vector2(-500, 186)
-	_banner_sub.size = Vector2(1000, 36)
+	_place(_banner_sub, 0.5, 0.0, -500, 186, 1000, 36)
 	_banner.modulate.a = 0.0
 	_banner_sub.modulate.a = 0.0
 
@@ -83,18 +80,30 @@ func setup(p_world: WorldData, p_camera: ThirdPersonAdventureCamera, p_player: N
 	root.add_child(_line_panel)
 
 	_clock = _label(root, _title_font, 20, HORIZONTAL_ALIGNMENT_RIGHT)
-	_clock.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_clock.position = Vector2(-260, 24)
-	_clock.size = Vector2(230, 30)
+	_place(_clock, 1.0, 0.0, -260, 24, 230, 30)
 
 	_hint = _label(root, _body_font, 19, HORIZONTAL_ALIGNMENT_LEFT)
-	_hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_hint.position = Vector2(26, -64)
-	_hint.size = Vector2(900, 40)
+	_place(_hint, 0.0, 1.0, 26, -64, 1100, 40)
 	_hint.text = "WASD move  ·  Shift sprint  ·  Alt walk  ·  E interact / ride  ·  M map  ·  T pass time"
 	_hint.modulate.a = 0.8
 
+	_mode = _label(root, _title_font, 17, HORIZONTAL_ALIGNMENT_CENTER)
+	_place(_mode, 0.5, 1.0, -700, -70, 1400, 30)
+	_mode.add_theme_color_override("font_color", Color(1.0, 0.85, 0.55))
+	_hint.text += "  ·  F free camera"
 	_build_map(root)
+
+
+## Anchor a control at (ax, ay) of the screen with an explicit pixel rectangle relative to that anchor.
+func _place(c: Control, ax: float, ay: float, x: float, y: float, w: float, h: float) -> void:
+	c.anchor_left = ax
+	c.anchor_right = ax
+	c.anchor_top = ay
+	c.anchor_bottom = ay
+	c.offset_left = x
+	c.offset_right = x + w
+	c.offset_top = y
+	c.offset_bottom = y + h
 
 
 func _font(path: String, names: Array) -> Font:
@@ -168,6 +177,11 @@ func _map_uv(p: Vector2) -> Vector2:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M:
 		_map.visible = not _map.visible
+
+
+func set_mode_hint(text: String) -> void:
+	_mode.text = text
+	_hint.visible = text == ""
 
 
 func say(speaker: String, line: String) -> void:

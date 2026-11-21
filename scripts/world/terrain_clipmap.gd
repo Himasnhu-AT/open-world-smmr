@@ -77,6 +77,9 @@ func _process(_delta: float) -> void:
 
 
 func _update(_force: bool) -> void:
+	var active_cam := get_viewport().get_camera_3d()
+	if active_cam:
+		_camera = active_cam
 	if _camera == null:
 		return
 	var cp := _camera.global_position

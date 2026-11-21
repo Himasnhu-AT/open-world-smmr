@@ -14,20 +14,64 @@ var whud: WorldHUD
 var npcs: NpcManager
 
 
+var loading: LoadingScreen
+var free_cam: FreeCamera
+var _preloaded: Array = []
+
+
 func _ready() -> void:
+	loading = LoadingScreen.new()
+	add_child(loading)
+	_build()
+
+
+## Builds the world in stages behind the loading screen, so models are in memory, impostors are baked,
+## nearby towns/forests are streamed and shaders are warm before the player gets control.
+func _build() -> void:
 	var t0 := Time.get_ticks_msec()
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_setup_viewport()
+	await _step(0.02, "Reading the chronicles of the land")
 	world = WorldData.new()
 	world.name = "WorldData"
 	add_child(world)
 	world.load_world()
 
+	# 1. preload every model and animation on background threads
+	var paths := {}
+	for key in world.catalog:
+		paths[world.catalog[key].path] = true
+	for p in HumanAnims.CLIPS.values():
+		paths[p] = true
+	for k in NpcManager.FOLK + NpcManager.GUARDS + ["characters/nobleman"]:
+		paths["res://assets/iv/%s.glb" % k] = true
+	paths[player_model] = true
+	var list := paths.keys()
+	for p in list:
+		ResourceLoader.load_threaded_request(p, "", true)
+	var done := 0
+	while done < list.size():
+		done = 0
+		var frac := 0.0
+		for p in list:
+			var prog := []
+			var st := ResourceLoader.load_threaded_get_status(p, prog)
+			if st == ResourceLoader.THREAD_LOAD_LOADED or st == ResourceLoader.THREAD_LOAD_FAILED or st == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				done += 1
+				frac += 1.0
+			elif not prog.is_empty():
+				frac += float(prog[0])
+		loading.set_progress(0.04 + 0.46 * frac / list.size(), "Gathering timber, stone and townsfolk  (%d / %d)" % [done, list.size()])
+		await get_tree().process_frame
+	for p in list:
+		if ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_LOADED:
+			_preloaded.append(ResourceLoader.load_threaded_get(p))
+
+	await _step(0.52, "Teaching the townsfolk to walk")
 	HumanAnims._ensure_clips()
 	sky = SkyAndLight.new()
 	sky.name = "SkyAndLight"
 	add_child(sky)
-
 	var input := AdventureInputReader.new()
 	input.name = "InputReader"
 	add_child(input)
@@ -37,51 +81,84 @@ func _ready() -> void:
 	hud = AdventureHUD.new()
 	hud.name = "HUD"
 	add_child(hud)
-
 	_build_player()
+	player.process_mode = Node.PROCESS_MODE_DISABLED
 	_build_camera()
 
+	await _step(0.58, "Raising hills and carving roads")
 	var terrain := TerrainClipmap.new()
 	terrain.name = "Terrain"
 	add_child(terrain)
 	terrain.setup(world, cam_rig.get_camera())
-
 	var collider := TerrainCollider.new()
 	collider.name = "TerrainCollider"
 	add_child(collider)
 	collider.setup(world, player)
-
 	_build_water()
 
+	await _step(0.62, "Planting the forests")
 	var veg := VegetationStreamer.new()
 	veg.name = "Vegetation"
 	add_child(veg)
+	veg.builds_per_frame = 40
 	veg.setup(world, cam_rig.get_camera(), player)
-
+	while not veg.ready_to_stream:
+		await get_tree().process_frame
 	var grass := GrassField.new()
 	grass.name = "Grass"
 	add_child(grass)
 	grass.setup(world, player)
 
+	await _step(0.7, "Building towns and city walls")
 	var towns := SettlementStreamer.new()
 	towns.name = "Settlements"
 	add_child(towns)
+	towns.spawn_per_frame = 60
 	towns.setup(world, player)
-
 	npcs = NpcManager.new()
 	npcs.name = "NPCs"
 	add_child(npcs)
 	npcs.setup(world, player)
-
 	_build_horses(input)
-
 	whud = WorldHUD.new()
 	whud.name = "WorldHUD"
 	add_child(whud)
 	whud.setup(world, cam_rig, player, sky)
 	npcs.said.connect(whud.say)
+	free_cam = FreeCamera.new()
+	free_cam.name = "FreeCamera"
+	add_child(free_cam)
+	free_cam.setup(world, player, cam_rig)
+	free_cam.toggled.connect(func(on): whud.set_mode_hint(free_cam.status_text() if on else ""))
+
+	# 2. wait for the streamers to finish everything around the start
+	var start_ms := Time.get_ticks_msec()
+	var first := -1
+	while Time.get_ticks_msec() - start_ms < 45000:
+		var pending := towns.pending() + veg.pending() + npcs.pending()
+		if first < 0:
+			first = maxi(pending, 1)
+		loading.set_progress(0.72 + 0.22 * (1.0 - float(pending) / first), "Lighting hearths in the villages  (%d left)" % pending)
+		if pending == 0 and veg.scanned and towns.scanned:
+			break
+		await get_tree().process_frame
+	veg.builds_per_frame = 6
+	towns.spawn_per_frame = 5
+
+	# 3. render a few frames behind the curtain so shaders and pipelines are compiled
+	for i in range(30):
+		loading.set_progress(0.94 + 0.05 * i / 30.0, "Waiting for the morning mist to lift")
+		await get_tree().process_frame
 	hud.set_objective("Explore the Margraviate. Find a horse and ride to Hernsberg.")
+	player.process_mode = Node.PROCESS_MODE_INHERIT
 	print("[Ironvale] world built in %d ms" % (Time.get_ticks_msec() - t0))
+	loading.finish()
+
+
+func _step(p: float, text: String) -> void:
+	loading.set_progress(p, text)
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 var _perf_t: float = 0.0
@@ -115,6 +192,8 @@ var bench_mode: bool = false:
 
 
 func _process(delta: float) -> void:
+	if free_cam and free_cam.active and whud:
+		whud.set_mode_hint(free_cam.status_text())
 	_perf_t += delta
 	if _perf_t >= 4.0:
 		_perf_t = 0.0

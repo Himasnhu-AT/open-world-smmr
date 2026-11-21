@@ -13,7 +13,15 @@ mountain passes, scenic roads, townsfolk, travellers, gate guards and rideable h
 | Interact · talk · mount / dismount | E |
 | Map | M |
 | Pass time (hold) | T |
+| Free camera on / drop player here | F |
+| Free camera: fly · down/up · fast · slow · speed | WASD · Q/E · Shift · Alt · mouse wheel |
+| Free camera: fly to a settlement | 1–9, 0 |
 | Release / recapture mouse | Esc / click |
+
+## Loading
+The game opens on a loading screen while it preloads every model and animation on background threads, bakes tree
+impostors, streams the towns and forests around the start and warms shaders (about 15–20 s on an M5 Pro); the player
+only gets control once that is done.
 
 ## How the world is made
 See `docs/WORLD_TECH.md` for the research and design. In short:

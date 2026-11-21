@@ -37,6 +37,7 @@ var _col_timer: float = 0.0
 var _near_center := Vector2(1e9, 1e9)
 var _impostor_mats: Array[ShaderMaterial] = []
 var ready_to_stream: bool = false
+var scanned: bool = false
 
 
 func setup(world: WorldData, camera: Camera3D, player: Node3D) -> void:
@@ -167,6 +168,7 @@ func _process(delta: float) -> void:
 	if _scan_timer <= 0.0:
 		_scan_timer = 0.2
 		_scan()
+		scanned = true
 	var n := 0
 	while n < builds_per_frame and not _queue.is_empty():
 		var job: Array = _queue.pop_back()
@@ -180,7 +182,14 @@ func _process(delta: float) -> void:
 		_update_colliders()
 
 
+func pending() -> int:
+	return _queue.size()
+
+
 func _scan() -> void:
+	var active_cam := get_viewport().get_camera_3d()
+	if active_cam:
+		_camera = active_cam
 	var cp := _camera.global_position
 	var pp := _player.global_position if _player else cp
 	var wanted := {}
