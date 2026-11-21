@@ -273,7 +273,7 @@ func _build_camera() -> void:
 	cam.name = "Camera3D"
 	cam.fov = 70.0
 	cam.near = 0.15
-	cam.far = 6000.0
+	cam.far = 12000.0
 	arm.add_child(cam)
 	pitch.add_child(arm)
 	cam_rig.add_child(pitch)
@@ -287,7 +287,7 @@ func _build_water() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Water"
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(4200, 4200)
+	pm.size = Vector2(24000, 24000)
 	pm.subdivide_depth = 0
 	pm.subdivide_width = 0
 	mi.mesh = pm

@@ -35,8 +35,15 @@ func _physics_process(delta: float) -> void:
 	var saved := walk_speed
 	if walking:
 		walk_speed = 1.6
+	var before := global_position
 	super._physics_process(delta)
 	walk_speed = saved
+	# the island ends at the water: wade in up to the knees, no further
+	if w and w.height_at(global_position.x, global_position.z) < w.water - 0.7 and w.height_at(global_position.x, global_position.z) < w.height_at(before.x, before.z):
+		global_position.x = before.x
+		global_position.z = before.z
+		velocity.x = 0.0
+		velocity.z = 0.0
 	_camera_feel(Vector3(velocity.x, 0, velocity.z).length(), delta)
 
 

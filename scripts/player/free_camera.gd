@@ -21,7 +21,7 @@ func setup(p_world: WorldData, p_player: IronvalePlayer, p_rig: ThirdPersonAdven
 	rig = p_rig
 	fov = 72.0
 	near = 0.3
-	far = 8000.0
+	far = 12000.0
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -27,18 +27,21 @@ const WX = (i) => i * CELL - HALF;
 const LAKE = { x: 250, z: 1300, r: 560 };
 const CASTLE = { id: 'castle', name: 'Burg Hernstein', kind: 'castle', x: 470, z: 380, r: 46 };
 
+// Ironvale is an island: rolling hills and soft northern uplands (no high mountains), with a ragged coastline
+// shelving down into the sea all around. Inland lakes and the castle hill stay.
 function rawHeight(x, z) {
   const qx = x + 190 * fbm(nA, x / 1400 + 11, z / 1400 + 3, 3);
   const qz = z + 190 * fbm(nA, x / 1400 - 7, z / 1400 + 19, 3);
-  const broad = 85 * fbm(nB, qx / 2600, qz / 2600, 3);
-  const hills = 42 * fbm(nB, qx / 700, qz / 700, 5) + 14 * fbm(nC, qx / 210, qz / 210, 4);
-  const r = Math.max(Math.abs(x), Math.abs(z));
-  const rim = smoothstep(1420, 1980, r);
-  const north = smoothstep(-200, -1350, z);
-  const m = clamp(Math.max(north, rim), 0, 1);
-  const rd = ridged(nD, qx / 950, qz / 950, 5);
-  const mountains = m * (45 + 430 * Math.pow(rd, 1.25) * (0.55 + 0.45 * m));
-  let h = 38 + broad + hills * (1 - 0.45 * m) + mountains;
+  const broad = 70 * fbm(nB, qx / 2600, qz / 2600, 3);
+  const hills = 38 * fbm(nB, qx / 700, qz / 700, 5) + 12 * fbm(nC, qx / 210, qz / 210, 4);
+  const north = smoothstep(-200, -1300, z);
+  const upland = north * 85 * smoothstep(-0.25, 0.55, fbm(nD, qx / 1100, qz / 1100, 4));
+  let h = 32 + broad + hills + upland;
+  // island coast: rounded-square distance with a noisy shoreline, shelving to -38 m
+  const sq = Math.pow(Math.pow(Math.abs(x), 3) + Math.pow(Math.abs(z), 3), 1 / 3);
+  const coastR = 1730 + 170 * fbm(nE, x / 600 + 3, z / 600 - 5, 3);
+  const land = 1 - smoothstep(coastR - 280, coastR + 60, sq);
+  h = lerp(-38, h, land);
   // lake basin
   const dl = Math.hypot(x - LAKE.x, (z - LAKE.z) * 1.15);
   const lr = LAKE.r * (1 + 0.22 * fbm(nE, x / 500, z / 500, 3));

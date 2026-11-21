@@ -35,7 +35,7 @@ void vertex() {
 	// toroidal wrap keeps each clump fixed in the world while the tile follows the player
 	vec2 wxz = player_pos.xz + mod(origin.xz - player_pos.xz + radius, 2.0 * radius) - radius;
 	float h = sample_h(wxz);
-	vec4 s = texture(splatmap, hm_uv(wxz));
+	vec4 s = sample_splat(wxz);
 	vec3 n = terrain_normal(wxz, hm_cell);
 	float dens = (1.0 - smoothstep(0.15, 0.45, s.r)) * (1.0 - smoothstep(0.1, 0.4, s.g));
 	// crop fields grow their own stalks: tall golden wheat, shorter green crops; nothing on plowed soil

@@ -8,7 +8,8 @@ shader_type sky;
 group_uniforms sky_colors;
 uniform vec3 zenith_color : source_color = vec3(0.23, 0.42, 0.72);
 uniform vec3 horizon_color : source_color = vec3(0.70, 0.78, 0.86);
-uniform vec3 ground_color : source_color = vec3(0.30, 0.31, 0.29);
+/** Below the horizon the island is surrounded by sea, so this matches hazy distant water. */
+uniform vec3 ground_color : source_color = vec3(0.42, 0.50, 0.56);
 uniform vec3 sunset_color : source_color = vec3(1.0, 0.55, 0.28);
 group_uniforms;
 
@@ -35,7 +36,7 @@ void sky() {
 	col = mix(col, sunset_color, pow(sun_dot, 6.0) * low_sun * (1.0 - up) * 0.9);
 	// darken at night
 	col *= mix(0.06, 1.0, smoothstep(-0.15, 0.15, sun_h));
-	col = mix(col, ground_color * mix(0.1, 1.0, smoothstep(-0.1, 0.2, sun_h)), smoothstep(0.0, -0.08, d.y));
+	col = mix(col, mix(horizon_color, ground_color, 0.6) * mix(0.1, 1.0, smoothstep(-0.1, 0.2, sun_h)), smoothstep(0.0, -0.25, d.y));
 	// sun disc + halo
 	col += LIGHT0_COLOR * LIGHT0_ENERGY * (smoothstep(0.9994, 0.9998, sun_dot) * 6.0 + pow(sun_dot, 280.0) * 0.6) * step(0.0, d.y);
 	if (!AT_CUBEMAP_PASS && d.y > 0.0) {

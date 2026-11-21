@@ -80,7 +80,7 @@ void fragment() {
 	float dist = length(wpos - CAMERA_POSITION_WORLD);
 	float far_t = smoothstep(25.0, 120.0, dist);
 	vec3 n = terrain_normal(p, hm_cell);
-	vec4 s = texture(splatmap, hm_uv(p));
+	vec4 s = sample_splat(p);
 	float macro = fbm3(p * 0.012);
 	float macro2 = fbm3(p * 0.0021 + 7.0);
 	float slope = 1.0 - n.y;
@@ -141,6 +141,13 @@ void fragment() {
 	col = mix(col, alb(L_SNOW, p * TILE_SNOW).rgb, sw);
 	tn = mix(tn, nrm(L_SNOW, p * TILE_SNOW), sw);
 	rough = mix(rough, 0.6, sw);
+
+	// Sandy beaches and pale wet sand along the sea and lake shores; seabed darkens with depth.
+	float beach = 1.0 - smoothstep(1.4, 3.4, wpos.y + (macro - 0.5) * 1.6);
+	vec3 sand = alb(L_DIRT, p * TILE_DIRT).rgb * vec3(1.22, 1.1, 0.86);
+	col = mix(col, sand, beach * (1.0 - cw));
+	col *= mix(1.0, 0.55, smoothstep(0.0, -12.0, wpos.y));
+	rough = mix(rough, 0.9, beach);
 
 	// Macro colour variation + far forest canopy.
 	col *= mix(0.86, 1.10, macro) * mix(0.92, 1.05, macro2);

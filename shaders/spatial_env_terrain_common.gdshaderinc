@@ -25,8 +25,26 @@ vec2 mirror_world(vec2 p) {
 vec2 hm_uv(vec2 p) {
 	return ((mirror_world(p) + world_half) / hm_cell + 0.5) / hm_n;
 }
+// UV clamped to the world (no mirroring): used for the splat map so fields, roads and towns never repeat.
+vec2 hm_uv_clamped(vec2 p) {
+	return ((clamp(p, vec2(-world_half), vec2(world_half)) + world_half) / hm_cell + 0.5) / hm_n;
+}
+// Metres outside the world square (0 inside).
+float outside_dist(vec2 p) {
+	vec2 d = abs(p) - world_half;
+	return max(max(d.x, d.y), 0.0);
+}
+// Splat for any point: real data inside the world, plain forested mountainside beyond it.
+vec4 sample_splat(vec2 p) {
+	float inside = 1.0 - smoothstep(0.0, 40.0, outside_dist(p));
+	return mix(vec4(0.0), texture(splatmap, hm_uv_clamped(p)), inside);
+}
+// Height: the baked heightmap inside the world; the island sits in open sea, so beyond the edge the seabed
+// keeps sloping down (no repeated land).
 float sample_h(vec2 p) {
-	return texture(heightmap, hm_uv(p)).r;
+	float h = texture(heightmap, hm_uv_clamped(p)).r;
+	float o = outside_dist(p);
+	return mix(h, -45.0 - o * 0.02, smoothstep(0.0, 300.0, o));
 }
 // Central-difference normal; e = sample offset in metres.
 vec3 terrain_normal(vec2 p, float e) {
