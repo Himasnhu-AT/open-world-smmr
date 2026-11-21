@@ -16,6 +16,8 @@ var npcs: NpcManager
 
 func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	_setup_viewport()
 	world = WorldData.new()
 	world.name = "WorldData"
 	add_child(world)
@@ -83,20 +85,62 @@ func _ready() -> void:
 
 
 var _perf_t: float = 0.0
+var perf_text: String = ""
+## Debug/bench: comma list like "ssil=0,ssr=0,vol=0,fsr=0,ssao=0,shadow=0" toggles rendering features live.
+var fx: String = "":
+	set(v):
+		fx = v
+		var env := sky.env if sky else null
+		for kv in v.split(",", false):
+			var on := kv.ends_with("=1")
+			match kv.get_slice("=", 0):
+				"ssil": env.ssil_enabled = on
+				"ssr": env.ssr_enabled = on
+				"vol": env.volumetric_fog_enabled = on
+				"ssao": env.ssao_enabled = on
+				"glow": env.glow_enabled = on
+				"shadow": sky.sun.shadow_enabled = on
+				"fsr": get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if on else Viewport.SCALING_3D_MODE_BILINEAR
+				"grass": get_node("Grass").visible = on
+				"veg": get_node("Vegetation").visible = on
+				"towns": get_node("Settlements").visible = on
+				"npc": get_node("NPCs").visible = on
+
+## Benchmark helper: uncaps the frame rate (vsync off) so fps reflects real GPU/CPU cost.
+var bench_mode: bool = false:
+	set(v):
+		bench_mode = v
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED if v else DisplayServer.VSYNC_ENABLED)
+		Engine.max_fps = 0 if v else 120
 
 
 func _process(delta: float) -> void:
 	_perf_t += delta
 	if _perf_t >= 4.0:
 		_perf_t = 0.0
-		print("[Ironvale] fps=%d frame_ms=%.1f draws=%d prims=%dk objects=%d vram=%dMB pos=%s" % [
+		var vp_rid := get_viewport().get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(vp_rid, true)
+		perf_text = ("fps=%d gpu_ms=%.2f cpu_ms=%.2f draws=%d prims=%dk objects=%d vram=%dMB pos=%s" % [
 			Engine.get_frames_per_second(),
-			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+			RenderingServer.viewport_get_measured_render_time_gpu(vp_rid),
+			RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0),
 			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 			int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
 			str(player.global_position.snapped(Vector3.ONE)) if player else "-"])
+		print("[Ironvale] " + perf_text)
+
+
+## FSR2 upscaling renders 3D at 75% and reconstructs with temporal AA: cheaper and far less shimmering foliage.
+func _setup_viewport() -> void:
+	var vp := get_viewport()
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+	vp.scaling_3d_scale = 0.75
+	vp.msaa_3d = Viewport.MSAA_DISABLED
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.use_taa = false
+	vp.mesh_lod_threshold = 2.0
 
 
 func _build_player() -> void:

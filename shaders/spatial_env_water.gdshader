@@ -8,7 +8,7 @@ render_mode cull_disabled, depth_draw_always, specular_schlick_ggx;
 #include "res://shaders/spatial_env_terrain_common.gdshaderinc"
 
 group_uniforms look;
-uniform vec3 shallow_color : source_color = vec3(0.16, 0.30, 0.28);
+uniform vec3 shallow_color : source_color = vec3(0.14, 0.26, 0.24);
 uniform vec3 deep_color : source_color = vec3(0.03, 0.08, 0.11);
 /** Metres of water until the deep colour is reached. */
 uniform float depth_falloff = 9.0;
@@ -34,7 +34,9 @@ float wave(vec2 p) {
 void fragment() {
 	vec2 p = wpos.xz;
 	float e = 0.15;
-	vec3 wn = normalize(vec3(wave(p - vec2(e, 0.0)) - wave(p + vec2(e, 0.0)), 2.0 * e / wave_strength, wave(p - vec2(0.0, e)) - wave(p + vec2(0.0, e))));
+	// ripples fade with distance so far water does not alias into grain
+	float ws = wave_strength * mix(1.0, 0.08, smoothstep(40.0, 500.0, length(wpos - CAMERA_POSITION_WORLD)));
+	vec3 wn = normalize(vec3(wave(p - vec2(e, 0.0)) - wave(p + vec2(e, 0.0)), 2.0 * e / ws, wave(p - vec2(0.0, e)) - wave(p + vec2(0.0, e))));
 	// Water depth from the scene depth buffer.
 	float raw = texture(depth_tex, SCREEN_UV).r;
 	vec4 ndc = vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
@@ -44,7 +46,7 @@ void fragment() {
 	float k = 1.0 - exp(-depth / depth_falloff);
 	ALBEDO = mix(shallow_color, deep_color, k);
 	ALPHA = clamp(0.55 + k * 0.45, 0.0, 1.0);
-	ROUGHNESS = 0.04;
+	ROUGHNESS = 0.02;
 	METALLIC = 0.0;
 	SPECULAR = 0.6;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);

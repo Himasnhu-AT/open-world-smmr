@@ -4,7 +4,7 @@ class_name GrassField
 
 @export var radius: float = 42.0
 @export var spacing: float = 0.45
-@export var blades_per_clump: int = 7
+@export var blades_per_clump: int = 9
 
 var _target: Node3D
 var _mat: ShaderMaterial
@@ -58,7 +58,7 @@ func _clump_mesh() -> ArrayMesh:
 		var dir := Vector3(cos(ang + 1.3), 0, sin(ang + 1.3))
 		var lean := Vector3(rng.randf_range(-0.12, 0.12), 0, rng.randf_range(-0.12, 0.12))
 		var hgt := rng.randf_range(0.14, 0.32)
-		var w := rng.randf_range(0.022, 0.04)
+		var w := rng.randf_range(0.016, 0.03)
 		var p0 := off - dir * w
 		var p1 := off + dir * w
 		var p2 := off - dir * w * 0.6 + Vector3.UP * hgt * 0.55 + lean * 0.4

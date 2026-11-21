@@ -1,11 +1,13 @@
 extends Node3D
 class_name SettlementStreamer
-## Instances baked buildings, city walls and props per settlement (spread over frames), adds simple
-## box/cylinder collision, sets visibility ranges, and builds procedural split-rail fences.
+## Draws baked buildings, city walls and props per settlement as batched MultiMeshes (one per model mesh piece
+## per 96 m cell, so a whole street of houses costs a handful of draw calls), adds simple box/cylinder
+## collision per object, sets visibility ranges, and builds procedural split-rail fences.
 
 const PROP_RANGE := 320.0
 const BUILDING_RANGE := 1900.0
 const LANDMARK_RANGE := 3200.0
+const BATCH_CELL := 192.0
 const NO_COLLIDE := ["props/barrel", "props/wine_barrel", "props/bucket", "props/lantern_wood", "props/spinning_wheel", "props/campfire"]
 
 @export var spawn_per_frame: int = 5
@@ -14,6 +16,7 @@ var _world: WorldData
 var _target: Node3D
 var _groups: Array[Dictionary] = []
 var _scenes: Dictionary = {}
+var _parts: Dictionary = {}       # model key -> [{mesh, xf}]
 var _timer: float = 0.0
 
 
@@ -23,7 +26,7 @@ func setup(world: WorldData, target: Node3D) -> void:
 	var by_id := {}
 	for s in world.data.settlements:
 		var landmark: bool = s.kind == "city" or s.kind == "castle"
-		var g := {"id": s.id, "center": Vector2(s.x, s.z), "load": 3000.0 if landmark else 1800.0, "range": LANDMARK_RANGE if landmark else BUILDING_RANGE, "items": [], "node": null, "cursor": 0}
+		var g := {"id": s.id, "center": Vector2(s.x, s.z), "load": 3000.0 if landmark else 1800.0, "range": LANDMARK_RANGE if landmark else BUILDING_RANGE, "items": [], "node": null, "cursor": 0, "jobs": []}
 		_groups.append(g)
 		by_id[s.id] = g
 	var loose := {}
@@ -47,7 +50,7 @@ func setup(world: WorldData, target: Node3D) -> void:
 		if best.is_empty():
 			var key := "%d:%d" % [int(floor(pos.x / 512.0)), int(floor(pos.y / 512.0))]
 			if not loose.has(key):
-				loose[key] = {"id": key, "center": pos, "load": 1700.0, "range": BUILDING_RANGE, "items": [], "node": null, "cursor": 0}
+				loose[key] = {"id": key, "center": pos, "load": 1700.0, "range": BUILDING_RANGE, "items": [], "node": null, "cursor": 0, "jobs": []}
 				_groups.append(loose[key])
 			best = loose[key]
 		best.items.append(it)
@@ -76,37 +79,108 @@ func _process(delta: float) -> void:
 				add_child(n)
 				g.node = n
 				g.cursor = 0
+				g.jobs = _batch_jobs(g)
 			elif g.node != null and d > g.load + 300.0:
 				(g.node as Node).queue_free()
 				g.node = null
 	# incremental instancing, nearest group first
 	var budget := spawn_per_frame
-	var pending := _groups.filter(func(g): return g.node != null and g.cursor < g.items.size())
+	var pending := _groups.filter(func(g): return g.node != null and g.cursor < g.jobs.size())
 	pending.sort_custom(func(a, b): return p.distance_to(a.center) < p.distance_to(b.center))
 	for g in pending:
-		while budget > 0 and g.cursor < g.items.size():
-			_spawn(g, g.items[g.cursor])
+		while budget > 0 and g.cursor < g.jobs.size():
+			_build_job(g, g.jobs[g.cursor])
 			g.cursor += 1
 			budget -= 1
 		if budget <= 0:
 			break
 
 
-func _spawn(g: Dictionary, it: Array) -> void:
+func _model_parts(key: String) -> Array:
+	if _parts.has(key):
+		return _parts[key]
+	var parts := []
+	var ps := _scene(key)
+	if ps:
+		var root := ps.instantiate()
+		_collect(root, Transform3D.IDENTITY, parts, true)
+		root.free()
+	_parts[key] = parts
+	return parts
+
+
+func _collect(n: Node, xf: Transform3D, parts: Array, is_root: bool) -> void:
+	var t := xf
+	if n is Node3D and not is_root:
+		t = xf * (n as Node3D).transform
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		parts.append({"mesh": (n as MeshInstance3D).mesh, "xf": t})
+	for c in n.get_children():
+		_collect(c, t, parts, false)
+
+
+## Jobs: one per (model, 96 m cell) batch, plus one per collision body chunk.
+func _batch_jobs(g: Dictionary) -> Array:
+	var buckets := {}
+	for it in g.items:
+		var d: Dictionary = it[1]
+		var key := "%s|%d|%d|%s" % [d.m, int(floor(float(d.x) / BATCH_CELL)), int(floor(float(d.z) / BATCH_CELL)), it[0]]
+		if not buckets.has(key):
+			buckets[key] = []
+		buckets[key].append(it)
+	var jobs := []
+	for key in buckets:
+		jobs.append(["batch", buckets[key]])
+	for i in range(0, g.items.size(), 24):
+		jobs.append(["collide", g.items.slice(i, i + 24)])
+	return jobs
+
+
+func _build_job(g: Dictionary, job: Array) -> void:
+	if job[0] == "collide":
+		for it in job[1]:
+			_add_collision(g, it)
+		return
+	var items: Array = job[1]
+	var kind: String = items[0][0]
+	var key: String = items[0][1].m
+	var c := _world.cat(key)
+	if c.is_empty():
+		return
+	var vr: float = PROP_RANGE if kind == "p" else float(g.range)
+	for part in _model_parts(key):
+		var buf := PackedFloat32Array()
+		buf.resize(items.size() * 12)
+		for i in range(items.size()):
+			var d: Dictionary = items[i][1]
+			var s: float = float(d.get("s", 1.0))
+			var xf := Transform3D(Basis(Vector3.UP, float(d.r)).scaled(Vector3.ONE * float(c.scale) * s), Vector3(d.x, float(d.y) + float(c.yOff) * s, d.z)) * (part.xf as Transform3D)
+			var o := i * 12
+			buf[o] = xf.basis.x.x; buf[o + 1] = xf.basis.y.x; buf[o + 2] = xf.basis.z.x; buf[o + 3] = xf.origin.x
+			buf[o + 4] = xf.basis.x.y; buf[o + 5] = xf.basis.y.y; buf[o + 6] = xf.basis.z.y; buf[o + 7] = xf.origin.y
+			buf[o + 8] = xf.basis.x.z; buf[o + 9] = xf.basis.y.z; buf[o + 10] = xf.basis.z.z; buf[o + 11] = xf.origin.z
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = part.mesh
+		mm.instance_count = items.size()
+		mm.buffer = buf
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.visibility_range_end = vr
+		mmi.visibility_range_end_margin = 40.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		(g.node as Node).add_child(mmi)
+
+
+func _add_collision(g: Dictionary, it: Array) -> void:
 	var kind: String = it[0]
 	var d: Dictionary = it[1]
 	var key: String = d.m
-	var ps := _scene(key)
-	if ps == null:
-		return
 	var c := _world.cat(key)
+	if c.is_empty():
+		return
 	var s: float = float(d.get("s", 1.0))
 	var yaw: float = float(d.r)
-	var inst := ps.instantiate() as Node3D
-	inst.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * float(c.scale) * s), Vector3(d.x, float(d.y) + float(c.yOff) * s, d.z))
-	var vr: float = PROP_RANGE if kind == "p" else float(g.range)
-	_set_ranges(inst, vr, kind == "p")
-	(g.node as Node).add_child(inst)
 	if kind == "p" and key in NO_COLLIDE:
 		return
 	var body := StaticBody3D.new()

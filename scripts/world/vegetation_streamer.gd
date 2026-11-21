@@ -8,7 +8,7 @@ class_name VegetationStreamer
 
 const CELL := 128.0
 const NEAR_CELL := 32.0
-const NEAR_R := 64.0
+const NEAR_R := 48.0
 const IMPOSTOR := ["nature/pine", "nature/scots_pine", "nature/oak", "nature/oak_b", "nature/pine_small", "nature/birch_small"]
 const RANGES := {
 	"nature/pine": 950.0, "nature/scots_pine": 950.0, "nature/oak": 850.0, "nature/oak_b": 850.0,
@@ -52,6 +52,8 @@ func setup(world: WorldData, camera: Camera3D, player: Node3D) -> void:
 		if c.is_empty():
 			continue
 		var parts := _extract_parts(c.path)
+		if key in IMPOSTOR:
+			parts = _with_foliage_material(parts)
 		var cells := {}
 		var ncells := {}
 		var off := int(t.offset)
@@ -108,6 +110,33 @@ func _bake_impostors() -> void:
 		t.imp_mat = mat
 		_impostor_mats.append(mat)
 	ready_to_stream = true
+
+
+## Copies each tree mesh and swaps its materials for the wind/translucency foliage shader (keeps import LODs).
+func _with_foliage_material(parts: Array) -> Array:
+	var shader: Shader = load("res://shaders/spatial_veg_foliage.gdshader")
+	var out := []
+	for p in parts:
+		var src: Mesh = p.mesh
+		var mesh := src.duplicate() as Mesh
+		var aabb := src.get_aabb()
+		for s in range(mesh.get_surface_count()):
+			var m := ShaderMaterial.new()
+			m.shader = shader
+			var sm := src.surface_get_material(s)
+			if sm is BaseMaterial3D:
+				var bm := sm as BaseMaterial3D
+				m.set_shader_parameter("albedo_tex", bm.albedo_texture)
+				m.set_shader_parameter("albedo_color", bm.albedo_color)
+				m.set_shader_parameter("roughness_value", clampf(bm.roughness, 0.6, 1.0))
+				if bm.normal_enabled and bm.normal_texture:
+					m.set_shader_parameter("normal_tex", bm.normal_texture)
+					m.set_shader_parameter("normal_strength", 0.8)
+			m.set_shader_parameter("local_min_y", aabb.position.y)
+			m.set_shader_parameter("local_height", maxf(aabb.size.y, 0.001))
+			mesh.surface_set_material(s, m)
+		out.append({"mesh": mesh, "xf": p.xf})
+	return out
 
 
 func _extract_parts(path: String) -> Array:
@@ -207,6 +236,9 @@ func _scan() -> void:
 		_near_center = nc
 		for m in _impostor_mats:
 			m.set_shader_parameter("near_center", nc)
+		for key in _active.keys():
+			if str(key).begins_with("n:"):
+				_update_near_shadows_for(int(str(key).get_slice(":", 2)), _active[key])
 	jobs.sort_custom(func(a, b): return a[2] > b[2])
 	_queue = jobs
 
@@ -276,15 +308,28 @@ func _build_far(ti: int, ck: int) -> Array:
 	return out
 
 
+const NEAR_SHADOW_R := 30.0
+
+
 func _build_near(ti: int, nk: int) -> Array:
 	var t: Dictionary = _types[ti]
 	var ids: PackedInt32Array = t.ncells[nk]
 	var out := []
 	for part in t.parts:
 		var mmi := _mmi(part.mesh, _xf_buffer(t, ids, part.xf), ids.size())
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		out.append(mmi)
+	_update_near_shadows_for(nk, out)
 	return out
+
+
+## Only near cells close to the player cast tree shadows (alpha-tested double-sided shadows are expensive).
+func _update_near_shadows_for(nk: int, mmis: Array) -> void:
+	var cx := nk % _ngrid
+	var cz := int(nk / float(_ngrid))
+	var center := Vector2((cx + 0.5) * NEAR_CELL - _world.half, (cz + 0.5) * NEAR_CELL - _world.half)
+	var on := center.distance_to(_near_center if _near_center.x < 1e8 else Vector2(_player.global_position.x, _player.global_position.z)) <= NEAR_SHADOW_R
+	for m in mmis:
+		(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _update_colliders() -> void:

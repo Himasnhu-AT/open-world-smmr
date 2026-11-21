@@ -4,7 +4,7 @@
 // map: no grass on roads, cobble, fields, rock, snow), wind and distance shrink are all computed per vertex.
 // Pipeline: Forward+. Budget: ~15 tris/clump, 7 texture reads per vertex, 0 in fragment.
 shader_type spatial;
-render_mode cull_disabled, world_vertex_coords, diffuse_lambert_wrap, specular_disabled;
+render_mode cull_disabled, world_vertex_coords, diffuse_lambert_wrap;
 
 #include "res://shaders/spatial_env_terrain_common.gdshaderinc"
 
@@ -16,9 +16,11 @@ uniform float radius = 42.0;
 group_uniforms;
 
 group_uniforms look;
-uniform vec3 base_color : source_color = vec3(0.16, 0.22, 0.07);
-uniform vec3 tip_color : source_color = vec3(0.55, 0.62, 0.26);
-uniform vec3 dry_color : source_color = vec3(0.68, 0.62, 0.34);
+uniform vec3 base_color : source_color = vec3(0.10, 0.15, 0.05);
+uniform vec3 tip_color : source_color = vec3(0.42, 0.52, 0.20);
+uniform vec3 dry_color : source_color = vec3(0.62, 0.58, 0.34);
+/** Second green used for patchy colour variation between clumps. */
+uniform vec3 lush_color : source_color = vec3(0.30, 0.44, 0.14);
 uniform float wind_strength = 0.18;
 group_uniforms;
 
@@ -54,8 +56,9 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 tip = mix(tip_color, dry_color, smoothstep(0.55, 0.9, v_dry));
-	ALBEDO = mix(base_color, tip, v_t) * mix(0.75, 1.0, v_t);
+	vec3 tip = mix(mix(tip_color, lush_color, smoothstep(0.2, 0.5, v_dry)), dry_color, smoothstep(0.6, 0.92, v_dry));
+	ALBEDO = mix(base_color, tip, v_t) * mix(0.55, 1.0, v_t);
+	SPECULAR = 0.2;
 	BACKLIGHT = vec3(0.25, 0.3, 0.1) * v_t;
 	ROUGHNESS = 0.85;
 }

@@ -29,9 +29,21 @@ See `docs/WORLD_TECH.md` for the research and design. In short:
   (`HumanAnims`), wander waypoint graphs, talk when you press E; road travellers and gate guards.
 - Horses (`scripts/horse/`): walk / trot / gallop with speed-dependent turning; camera pulls back at speed.
 
-## Performance (Apple M5 Pro, 1280×745 editor viewport)
-~90–120 fps, 1.5–4.2 M triangles, 150–900 draw calls depending on view.
-A periodic `[Ironvale] fps=...` line in the console reports live numbers.
+## Performance (Apple M5 Pro, offscreen test instance, 120 fps cap)
+| View | fps | CPU ms | triangles |
+|---|---|---|---|
+| City streets | ~116 | ~15 | 3.1 M |
+| Forest / hills | ~116 | ~13 | 1.8 M |
+| Castle → lake vista | ~113 | ~13 | 2.2 M |
+| Oak avenue at the start | ~84 | ~15 | 2.8 M |
+
+Key techniques: FSR2 upscaling (75%), batched MultiMesh buildings per 192 m cell, near/far tree tiers with baked impostors,
+tree shadows only within 30 m, half-res SSAO/SSIL, height fog instead of volumetric fog, aggressive mesh LOD.
+Set `fx` on the root node at runtime (e.g. `"ssil=0,shadow=0"`) to toggle features while profiling.
+
+## Look
+AgX tonemapping, sky with drifting clouds and day/night, SSAO + SSIL bounce light, SSR lake reflections, valley height fog,
+realistic oaks with a wind/translucency foliage shader, varied grass.
 
 ## Exporting
 The baked data in `world/` (`*.r32`, `*.rgba8`, `*.bin`, `*.json`) is read with FileAccess, so add

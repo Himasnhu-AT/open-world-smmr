@@ -30,6 +30,7 @@ func setup(world: WorldData, camera: Camera3D) -> void:
 		mat.set_shader_parameter("hm_cell", world.cell)
 		mat.set_shader_parameter("hm_n", float(world.n))
 		mat.set_shader_parameter("cell_size", c)
+		mat.set_shader_parameter("grass_tint", Color(0.78, 0.86, 0.7))
 		mat.set_shader_parameter("level_extent", grid_cells * 0.5 * c)
 		var mi := MeshInstance3D.new()
 		mi.name = "Level%d" % l
