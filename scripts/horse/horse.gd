@@ -52,9 +52,10 @@ func setup(p_world: WorldData, p_input: AdventureInputReader, p_camera: ThirdPer
 	_tint(model)
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(0.8, 1.2, 2.0)
+	# box bottom sits exactly at the hooves (origin), so the model stands on the ground instead of sinking
+	box.size = Vector3(0.8, 1.5, 2.0)
 	cs.shape = box
-	cs.position = Vector3(0, 1.1, 0.1)
+	cs.position = Vector3(0, 0.75, 0.1)
 	add_child(cs)
 	# The saddle rides on the torso bone so the rider follows the back's pitch and bob at a gallop.
 	saddle = Node3D.new()
