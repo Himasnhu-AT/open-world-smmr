@@ -23,8 +23,8 @@ group_uniforms wind;
 uniform float local_min_y = 0.0;
 uniform float local_height = 1.0;
 /** Crown sway in metres at the top of a 15 m tree. */
-uniform float wind_strength = 0.35;
-uniform float flutter_strength = 0.05;
+uniform float wind_strength = 0.65;
+uniform float flutter_strength = 0.07;
 group_uniforms;
 
 varying float v_bend;

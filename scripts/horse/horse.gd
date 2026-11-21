@@ -6,6 +6,11 @@ class_name Horse
 const WALK := 2.0
 const TROT := 6.5
 const GALLOP := 15.0
+const SADDLE_OFFSET := Vector3(0, 1.40, 0.02)
+## Natural ground speed of the clips at playback speed 1 (m/s), used to keep hooves from sliding.
+const WALK_CLIP_SPEED := 1.7
+const GALLOP_CLIP_SPEED := 9.5
+const GALLOP_FROM := 3.4
 
 @export var model_path: String = "res://assets/iv/characters/horse.glb"
 
@@ -46,10 +51,22 @@ func setup(p_world: WorldData, p_input: AdventureInputReader, p_camera: ThirdPer
 	cs.shape = box
 	cs.position = Vector3(0, 1.1, 0.1)
 	add_child(cs)
+	# The saddle rides on the torso bone so the rider follows the back's pitch and bob at a gallop.
 	saddle = Node3D.new()
 	saddle.name = "Saddle"
-	saddle.position = Vector3(0, 1.32, -0.05)
-	add_child(saddle)
+	var sk := model.find_child("Skeleton3D", true, false) as Skeleton3D
+	var bone := sk.find_bone("Torso") if sk else -1
+	if bone >= 0:
+		var att := BoneAttachment3D.new()
+		att.bone_name = "Torso"
+		sk.add_child(att)
+		var bone_global := sk.global_transform * sk.get_bone_global_rest(bone)
+		var want := global_transform * Transform3D(Basis(), SADDLE_OFFSET)
+		att.add_child(saddle)
+		saddle.transform = bone_global.affine_inverse() * want
+	else:
+		saddle.position = SADDLE_OFFSET
+		add_child(saddle)
 	var area := AdventureInteractable.new()
 	area.display_name = "Horse"
 	area.prompt_text = "E  Ride horse"
@@ -89,7 +106,7 @@ func _play(anim_name: String, speed_scale: float = 1.0) -> void:
 		return
 	ap.speed_scale = speed_scale
 	if _cur != anim_name and ap.has_animation(anim_name):
-		ap.play(anim_name, 0.3)
+		ap.play(anim_name, 0.45)
 		_cur = anim_name
 
 
@@ -118,12 +135,12 @@ func _physics_process(delta: float) -> void:
 	rotation.y = _yaw
 	if rider == null:
 		return
-	if _speed < 0.3:
+	if _speed < 0.25:
 		_play("Idle")
-	elif _speed < 4.0:
-		_play("Walk", _speed / 1.9)
+	elif _speed < GALLOP_FROM:
+		_play("Walk", clampf(_speed / WALK_CLIP_SPEED, 0.55, 1.7))
 	else:
-		_play("Gallop", clampf(_speed / 11.0, 0.6, 1.5))
+		_play("Gallop", clampf(_speed / GALLOP_CLIP_SPEED, 0.75, 1.45))
 
 
 func _ride(delta: float) -> void:

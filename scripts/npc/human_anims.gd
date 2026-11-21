@@ -148,10 +148,11 @@ static func _ride_pose(sk: Skeleton3D, idle: Animation) -> Animation:
 	a.loop_mode = Animation.LOOP_LINEAR
 	# model space: character faces +Z, left = +X, up = +Y
 	var deltas := {
-		"LeftUpLeg": Quaternion(Vector3.FORWARD, deg_to_rad(-16)) * Quaternion(Vector3.RIGHT, deg_to_rad(-78)),
-		"RightUpLeg": Quaternion(Vector3.FORWARD, deg_to_rad(16)) * Quaternion(Vector3.RIGHT, deg_to_rad(-78)),
-		"LeftLeg": Quaternion(Vector3.RIGHT, deg_to_rad(82)),
-		"RightLeg": Quaternion(Vector3.RIGHT, deg_to_rad(82)),
+		"LeftUpLeg": Quaternion(Vector3.FORWARD, deg_to_rad(-30)) * Quaternion(Vector3.RIGHT, deg_to_rad(-55)),
+		"RightUpLeg": Quaternion(Vector3.FORWARD, deg_to_rad(30)) * Quaternion(Vector3.RIGHT, deg_to_rad(-55)),
+		"LeftLeg": Quaternion(Vector3.RIGHT, deg_to_rad(62)),
+		"RightLeg": Quaternion(Vector3.RIGHT, deg_to_rad(62)),
+		"Spine02": Quaternion(Vector3.RIGHT, deg_to_rad(-6)),
 		"LeftArm": Quaternion(Vector3.UP, deg_to_rad(-55)) * Quaternion(Vector3.FORWARD, deg_to_rad(62)),
 		"RightArm": Quaternion(Vector3.UP, deg_to_rad(55)) * Quaternion(Vector3.FORWARD, deg_to_rad(-62)),
 		"LeftForeArm": Quaternion(Vector3.UP, deg_to_rad(-50)),

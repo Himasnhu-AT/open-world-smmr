@@ -72,13 +72,18 @@ func dismount() -> void:
 	collision_mask = AdventureLayers.PLAYER_MASK
 	var side := h.global_transform.basis.x.normalized()
 	global_position = h.global_position + side * 1.4 + Vector3.UP * 0.4
+	if skin_pivot:
+		skin_pivot.position = Vector3.ZERO
+		skin_pivot.rotation = Vector3(0, h.global_rotation.y + PI, 0)
 	mounted_changed.emit(null)
 
 
 func _ride(delta: float) -> void:
-	global_position = horse.saddle.global_position - Vector3.UP * 0.95
+	var seat := horse.saddle.global_transform.orthonormalized()
+	global_position = seat.origin - seat.basis.y * 0.95
 	if skin_pivot:
-		skin_pivot.global_rotation = Vector3(0, horse.global_rotation.y + PI, 0)
+		# the model inside the pivot is turned 180 deg, so face the pivot backwards along the horse
+		skin_pivot.global_transform = Transform3D(seat.basis * Basis(Vector3.UP, PI), seat.origin - seat.basis.y * 0.95)
 	if driver:
 		driver.play("ride")
 	if hud:

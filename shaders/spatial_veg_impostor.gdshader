@@ -28,7 +28,10 @@ void vertex() {
 	vec3 to_cam = CAMERA_POSITION_WORLD - origin;
 	vec3 right = normalize(vec3(to_cam.z, 0.0, -to_cam.x));
 	vec2 q = VERTEX.xy * quad_size * s * (1.0 - hide);
-	vec3 world = origin + right * q.x + vec3(0.0, q.y, 0.0);
+	// gentle crown sway, matching the near-tier foliage wind (top of the quad moves, base stays put)
+	float phase = dot(origin.xz, vec2(0.071, 0.053));
+	float sway = sin(TIME * 0.9 + phase) * 0.5 * VERTEX.y * VERTEX.y * s;
+	vec3 world = origin + right * (q.x + sway) + vec3(0.0, q.y, 0.0);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(world, 1.0)).xyz;
 	vec3 n = normalize(vec3(to_cam.x, 0.0, to_cam.z) + vec3(0.0, 0.9, 0.0));
 	NORMAL = (MODELVIEW_MATRIX * vec4((inverse(MODEL_MATRIX) * vec4(n, 0.0)).xyz, 0.0)).xyz;
