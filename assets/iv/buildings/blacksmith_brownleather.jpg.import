@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmwdffyeody61"
-path="res://.godot/imported/blacksmith_brownleather.jpg-6407110faefc34d9166c5aac59748098.ctex"
+path.s3tc="res://.godot/imported/blacksmith_brownleather.jpg-6407110faefc34d9166c5aac59748098.s3tc.ctex"
+path.etc2="res://.godot/imported/blacksmith_brownleather.jpg-6407110faefc34d9166c5aac59748098.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "40cd53435569865473a29ce27ea93ee7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/buildings/blacksmith_brownleather.jpg"
-dest_files=["res://.godot/imported/blacksmith_brownleather.jpg-6407110faefc34d9166c5aac59748098.ctex"]
+dest_files=["res://.godot/imported/blacksmith_brownleather.jpg-6407110faefc34d9166c5aac59748098.s3tc.ctex", "res://.godot/imported/blacksmith_brownleather.jpg-6407110faefc34d9166c5aac59748098.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

@@ -22,8 +22,7 @@ func setup(world: WorldData, camera: Camera3D) -> void:
 		var c := base_cell * pow(2.0, l)
 		var mat := ShaderMaterial.new()
 		mat.shader = shader
-		mat.set_shader_parameter("heightmap", world.height_tex)
-		mat.set_shader_parameter("splatmap", world.splat_tex)
+		world.bind_maps(mat)
 		mat.set_shader_parameter("albedo_layers", albedo)
 		mat.set_shader_parameter("normal_layers", normal)
 		mat.set_shader_parameter("world_half", world.half)

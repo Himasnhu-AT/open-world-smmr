@@ -5,8 +5,12 @@
 group_uniforms world_data;
 /** Baked float heightmap (metres), one texel per hm_cell metres. */
 uniform sampler2D heightmap : filter_linear, repeat_disable;
-/** Baked splat: R dirt/road, G cobble, B field (0.5 plowed / 1 crop), A forest floor. */
+/** Baked splat: R dirt/road, G cobble, B signed distance to the road centre line (0.5 = on it, +-8 m), A forest floor. */
 uniform sampler2D splatmap : filter_linear_mipmap, repeat_disable;
+/** Baked field map, sampled unfiltered: R crop id * 20 / 255, B row direction (0..1 = 0..PI), A per-field tint. */
+uniform sampler2D fieldmap_ids : filter_nearest, repeat_disable;
+/** The same field map, filtered: G = how much of the pixel is field (soft edge along the balks). */
+uniform sampler2D fieldmap_cover : filter_linear_mipmap, repeat_disable;
 /** Half the world width in metres (world spans -half..+half). */
 uniform float world_half = 2048.0;
 /** Metres between heightmap samples. */
@@ -38,6 +42,45 @@ float outside_dist(vec2 p) {
 vec4 sample_splat(vec2 p) {
 	float inside = 1.0 - smoothstep(0.0, 40.0, outside_dist(p));
 	return mix(vec4(0.0), texture(splatmap, hm_uv_clamped(p)), inside);
+}
+// Crop ids written by the baker (tools/worldgen/bake.mjs FIELD_ID).
+const int CROP_PLOWED = 1;
+const int CROP_CLOVER = 8;
+const int CROP_TURNIP = 9;
+const int CROP_STUBBLE = 10;
+const int CROP_HAY = 11;
+const int CROP_PASTURE = 12;
+const int CROP_COUNT = 13;
+// Colour of each crop's canopy seen from above (linear), indexed by crop id.
+const vec3 CROP_TOP[13] = vec3[13](
+	vec3(0.20, 0.30, 0.10),  // 0 none
+	vec3(0.17, 0.12, 0.08),  // 1 ploughed soil
+	vec3(0.42, 0.29, 0.09),  // 2 wheat, ripe
+	vec3(0.38, 0.33, 0.12),  // 3 barley
+	vec3(0.30, 0.31, 0.14),  // 4 rye
+	vec3(0.23, 0.31, 0.10),  // 5 oats, still green
+	vec3(0.15, 0.24, 0.27),  // 6 flax in flower
+	vec3(0.52, 0.43, 0.03),  // 7 rape in flower
+	vec3(0.10, 0.23, 0.06),  // 8 clover
+	vec3(0.08, 0.20, 0.08),  // 9 turnips
+	vec3(0.38, 0.30, 0.14),  // 10 stubble
+	vec3(0.23, 0.30, 0.09),  // 11 mown hay meadow
+	vec3(0.15, 0.26, 0.06)   // 12 pasture
+);
+// Height of the standing crop in metres (0 = drawn by the ground/grass only).
+const float CROP_HEIGHT[13] = float[13](0.0, 0.0, 1.05, 0.85, 1.45, 0.95, 0.70, 1.15, 0.0, 0.38, 0.14, 0.0, 0.0);
+// How much of the soil the crop hides when you stand in it (0 bare .. 1 closed canopy).
+const float CROP_COVER[13] = float[13](0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.95, 1.0, 0.9, 0.55, 0.6, 0.85, 0.8);
+// Spacing in metres of visible rows/furrows (0 = sown broadcast, no rows).
+const float CROP_ROWS[13] = float[13](0.0, 0.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.9, 0.55, 2.4, 0.0);
+
+// Field at a world position: x crop id (0 none), y coverage 0..1, z row direction (radians), w per-field tint 0..1.
+vec4 sample_field(vec2 p) {
+	vec2 uv = hm_uv_clamped(p);
+	vec4 ids = texture(fieldmap_ids, uv);
+	float cover = texture(fieldmap_cover, uv).g * (1.0 - step(0.001, outside_dist(p)));
+	float id = floor(ids.r * 12.75 + 0.5);
+	return vec4(id, cover * step(0.5, id), ids.b * 3.14159265, ids.a);
 }
 // Height: the baked heightmap inside the world; the island sits in open sea, so beyond the edge the seabed
 // keeps sloping down (no repeated land).

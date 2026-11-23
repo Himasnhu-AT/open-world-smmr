@@ -4,41 +4,59 @@ class_name NpcManager
 
 signal said(speaker: String, line: String)
 
-const FOLK := ["characters/peasant_male", "characters/peasant", "characters/townsfolk", "characters/villager_male", "characters/villager_grounded", "characters/human_npc"]
-const GUARDS := ["characters/guard_spearman", "characters/guard_knight"]
-const COUNTS := {"city": 26, "town": 12, "village": 7, "castle": 3}
+const FOLK := [
+	"characters/peasant_male", "characters/peasant_female", "characters/peasant", "characters/peasant_woman",
+	"characters/townsfolk", "characters/townswoman", "characters/villager_male", "characters/villager_female",
+	"characters/villager_grounded", "characters/woman_grey", "characters/human_npc", "characters/homestead_woman",
+	"characters/village_peasant", "characters/peasant_brown", "characters/elder",
+]
+## Uniformed officers of the Margrave's regiment keep the gates and the old fortress.
+const GUARDS := ["characters/officer_navy", "characters/officer_navy"]
+const NOBLES := ["characters/noblewoman", "characters/captain"]
+const COUNTS := {"city": 34, "town": 16, "village": 9, "castle": 3, "estate": 6}
+const WORKER_SPAWN_R := 260.0
+const WORKER_DESPAWN_R := 340.0
 const LINES := {
 	"folk": [
-		"Fine weather for the harvest, if the Lord wills it.",
-		"Mind the cart ruts on the Velmark road, stranger.",
-		"They say the Count raised the toll at the Hernsberg gate again.",
+		"Fine weather for the harvest, God willing. The rye stands taller than a man this year.",
+		"Mind the ruts on the Velmark road, stranger. The post-coach lost a wheel there on Tuesday.",
+		"They say the Margrave means to raise the gate toll again, to pay for his new orangery.",
 		"The miller waters his flour, I swear it on my mother.",
-		"Pilgrims came through from Sankt Odil this morning, singing the whole way.",
-		"My cousin went south to apprentice with a printer. Books, by the cartload!",
-		"Wolves were seen above Hochwald. Keep to the road after dusk.",
+		"The recruiting sergeant was at the inn last night, buying beer for any lad with two legs.",
+		"My cousin is bound apprentice to a clockmaker in the city. Seven years, and not a penny of wage.",
+		"Have you tried these earth-apples the steward makes us plant? Potatoes. Fit for pigs, I say.",
 		"Market day is Thursday. Bring coin, not promises.",
-		"The new preacher in the city talks of reform. That sort of talk gets men burned.",
-		"You've the look of a mercenary. The Count is always hiring.",
-		"If you ride east, the Ostbruck bridge toll is cheaper before noon.",
+		"A ship came in at Hernsberg with coffee and tobacco. The whole quay smells of it.",
+		"They are planting poplars all along the high road. To shade the Margrave's carriage, no doubt.",
+		"If you ride east, the Ostbruck turnpike is cheaper before noon.",
 		"Rain by Sunday, my knee says. My knee is never wrong.",
+		"The schoolmaster reads us the gazette on Sundays. War in Silesia again, he says.",
+		"Flax is in flower beyond the village. Blue as the sky, and it will be linen by winter.",
 	],
 	"noble": [
-		"A traveller? What news from beyond the passes?",
-		"The Emperor's tax collectors will be the ruin of honest landholders.",
-		"My falcons hunt the eastern woods. Poachers will hang.",
+		"A traveller? What news from Vienna, or from Paris?",
+		"One simply cannot find a decent wigmaker east of the river.",
+		"My gardener insists on the English manner. I say a garden wants straight lines.",
+		"The shooting is good in the eastern woods. Poachers go to the galleys.",
 	],
 	"smith": [
-		"Horseshoes, hinges, a sword if you've the silver. What'll it be?",
+		"Horseshoes, hinges, a fowling piece if you've the silver. What'll it be?",
 		"Good Styrian iron, this. None of your bog-ore rubbish.",
 	],
 	"guard": [
-		"Move along. The gate closes at the evening bell.",
-		"Toll is two pfennig for a rider, one for a walker.",
-		"Keep your blade sheathed inside the walls.",
-		"No trouble in Hernsberg, understood?",
+		"Move along. The gate closes at the evening gun.",
+		"Toll is two kreuzer for a rider, one for a walker. Carriages pay six.",
+		"Papers. No? Then keep moving, and keep out of trouble.",
+		"No brawling in Hernsberg, understood?",
+	],
+	"farmer": [
+		"Strip by strip, as my father ploughed it and his before him.",
+		"The steward wants turnips sown where the fallow was. New ideas from England.",
+		"We cut the wheat next week if the weather holds. Every hand in the village.",
+		"Clover for the cattle, flax for the loom, rye for the bread. Nothing wasted.",
 	],
 }
-const NAMES := {"folk": ["Townsfolk", "Villager", "Farmer", "Weaver", "Carter", "Peasant"], "noble": ["Nobleman"], "smith": ["Blacksmith"], "guard": ["Town Guard", "Gate Warden"]}
+const NAMES := {"folk": ["Townsfolk", "Villager", "Cottager", "Weaver", "Carter", "Journeyman", "Goodwife"], "noble": ["Gentlewoman", "Gentleman"], "smith": ["Blacksmith"], "guard": ["Officer of the Watch", "Gate Sentry"], "farmer": ["Field Hand", "Reaper", "Ploughman"]}
 
 @export var spawn_radius: float = 430.0
 @export var despawn_radius: float = 580.0
@@ -50,6 +68,7 @@ var _scenes: Dictionary = {}
 var _active: Dictionary = {}        # settlement id -> Array[Villager]
 var _queue: Array = []              # pending spawns
 var _travellers: Array[Villager] = []
+var _workers: Dictionary = {}       # worker index -> Villager
 var _timer: float = 0.0
 var _frame: int = 0
 var _rng := RandomNumberGenerator.new()
@@ -90,6 +109,10 @@ func _process(delta: float) -> void:
 	for v in _travellers:
 		if is_instance_valid(v):
 			v.tick(delta, v.global_position.distance_to(pp), _frame)
+	for idx in _workers:
+		var w: Villager = _workers[idx]
+		if is_instance_valid(w):
+			w.tick(delta, w.global_position.distance_to(pp), _frame)
 
 
 func _manage(pp: Vector3) -> void:
@@ -104,6 +127,7 @@ func _manage(pp: Vector3) -> void:
 					v.queue_free()
 			_active.erase(s.id)
 	_manage_travellers(pp)
+	_manage_workers(pp)
 
 
 func _make(model_key: String, role: String, seed_value: int) -> Villager:
@@ -139,9 +163,9 @@ func _spawn_settlement(s: Dictionary) -> void:
 			if s.kind == "castle":
 				role = "guard"
 				key = GUARDS[i % 2]
-			elif i == 0 and s.kind != "village":
+			elif (i == 0 and s.kind != "village") or (i < 3 and s.kind == "estate") or (i == 2 and s.kind == "city"):
 				role = "noble"
-				key = "characters/nobleman"
+				key = NOBLES[(seed_value + i) % NOBLES.size()]
 			elif i == 1:
 				role = "smith"
 			var v := _make(key, role, seed_value)
@@ -203,6 +227,34 @@ func _manage_travellers(pp: Vector3) -> void:
 		v._play("walk")
 		_travellers.append(v)
 		return
+
+
+## Field hands walk the balks beside the strips they are working.
+func _manage_workers(pp: Vector3) -> void:
+	var workers: Array = _world.data.get("workers", [])
+	for idx in _workers.keys():
+		var w: Villager = _workers[idx]
+		if not is_instance_valid(w) or w.global_position.distance_to(pp) > WORKER_DESPAWN_R:
+			if is_instance_valid(w):
+				w.queue_free()
+			_workers.erase(idx)
+	for i in range(workers.size()):
+		if _workers.has(i):
+			continue
+		var pts: Array = workers[i].pts
+		if Vector2(float(pts[0][0]) - pp.x, float(pts[0][1]) - pp.z).length() > WORKER_SPAWN_R:
+			continue
+		var v := _make(FOLK[(i * 7) % FOLK.size()], "farmer", 9000 + i * 13)
+		if v == null:
+			return
+		v.road = [[pts[0][0], 0.0, pts[0][1]], [pts[1][0], 0.0, pts[1][1]]]
+		v.road_i = 1
+		v.walk_anim = "carry" if i % 3 == 0 else "walk"
+		v.place_at(Vector2(float(pts[0][0]), float(pts[0][1])), 0.0)
+		v.state = Villager.State.WALK
+		v._play(v.walk_anim)
+		_workers[i] = v
+		return   # one per pass keeps the spawn cost off a single frame
 
 
 func speak(v: Villager) -> void:

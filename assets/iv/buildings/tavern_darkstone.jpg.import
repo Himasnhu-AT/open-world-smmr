@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmvsxuu3sk8vt"
-path="res://.godot/imported/tavern_darkstone.jpg-b15816bd9763bcc49cb9d2c9e8cd4aea.ctex"
+path.s3tc="res://.godot/imported/tavern_darkstone.jpg-b15816bd9763bcc49cb9d2c9e8cd4aea.s3tc.ctex"
+path.etc2="res://.godot/imported/tavern_darkstone.jpg-b15816bd9763bcc49cb9d2c9e8cd4aea.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "99276f2ab53d1a3952bc76cd144a5cdb"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/buildings/tavern_darkstone.jpg"
-dest_files=["res://.godot/imported/tavern_darkstone.jpg-b15816bd9763bcc49cb9d2c9e8cd4aea.ctex"]
+dest_files=["res://.godot/imported/tavern_darkstone.jpg-b15816bd9763bcc49cb9d2c9e8cd4aea.s3tc.ctex", "res://.godot/imported/tavern_darkstone.jpg-b15816bd9763bcc49cb9d2c9e8cd4aea.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

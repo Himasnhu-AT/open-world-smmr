@@ -30,6 +30,20 @@ const float TILE_SNOW = 0.20;
 // Slope = 1 - normal.y. 0.20 ~ 37 deg, 0.34 ~ 49 deg.
 const float ROCK_SLOPE_START = 0.20;
 const float ROCK_SLOPE_FULL = 0.34;
+// Fields.
+const vec3 SOIL_TINT = vec3(0.82, 0.74, 0.66);
+const float ROWS_FADE_START = 28.0;   // metres: rows and furrows blur into flat colour beyond this
+const float ROWS_FADE_END = 120.0;
+const float UNDER_CROP_SHADE = 0.72;
+const vec3 TURF_DRY = vec3(1.22, 1.10, 0.70);
+const vec3 TURF_DAMP = vec3(0.70, 0.88, 0.60);
+const float COBBLE_TONE = 0.74;
+const float TURF_TINT = 0.6;
+// Cart tracks. Splat B packs +-8 m of signed distance into 0..1.
+const float ROAD_DIST_RANGE = 16.0;
+const float RUT_OFFSET = 0.78;        // metres from the centre line to each wheel rut
+const float RUT_HALF_WIDTH = 0.26;
+const vec3 RUT_DARKEN = vec3(0.66, 0.63, 0.6);
 
 group_uniforms clipmap_level;
 /** Grid spacing of this ring (metres). */
@@ -50,7 +64,7 @@ uniform vec3 grass_tint : source_color = vec3(1.0);
 /** Colour of distant forest canopy (where tree meshes are culled). */
 uniform vec3 canopy_color : source_color = vec3(0.055, 0.075, 0.045);
 /** Distance (m) where far forest becomes a painted canopy. */
-uniform vec2 canopy_fade = vec2(600.0, 820.0);
+uniform vec2 canopy_fade = vec2(520.0, 900.0);
 group_uniforms;
 
 varying vec3 wpos;
@@ -91,6 +105,10 @@ void fragment() {
 	vec4 g1 = mix(alb(L_GRASS, p * TILE_GRASS * 0.23 + 0.37), alb(L_MEADOW, p * TILE_GRASS * 0.21 + 0.11), meadow_w);
 	vec3 col = mix(g0.rgb, (g0.rgb + g1.rgb) * 0.5, far_t) * grass_tint;
 	vec3 tn = mix(nrm(L_GRASS, p * TILE_GRASS), nrm(L_MEADOW, p * TILE_GRASS * 0.93), meadow_w);
+	// open ground is never one flat green: sun-dried, yellower patches and damp, darker ones
+	float patch = fbm3(p * 0.031 + 21.0);
+	col = mix(col, col * TURF_DRY, smoothstep(0.52, 0.8, patch) * 0.6);
+	col = mix(col, col * TURF_DAMP, smoothstep(0.48, 0.2, patch) * 0.55);
 	float rough = 0.92;
 
 	// Forest floor.
@@ -99,18 +117,29 @@ void fragment() {
 	col = mix(col, fc.rgb, fw);
 	tn = mix(tn, nrm(L_FOREST, p * TILE_FOREST), fw);
 
-	// Fields, by splat B: plowed soil (~0.33), green crop rows (~0.62), ripe wheat (1.0). Field edges pass through
-	// the lower bands briefly, which reads as a soil margin around each field.
-	float crop = smoothstep(0.8, 0.95, s.b);
-	float green = smoothstep(0.5, 0.56, s.b) * (1.0 - smoothstep(0.68, 0.74, s.b));
-	float plow = smoothstep(0.2, 0.27, s.b) * (1.0 - smoothstep(0.42, 0.48, s.b));
-	float soil = max(plow, green * 0.75);
-	col = mix(col, alb(L_FIELD, p * TILE_FIELD).rgb, soil);
-	tn = mix(tn, nrm(L_FIELD, p * TILE_FIELD), soil);
-	vec3 rows = mix(vec3(0.17, 0.26, 0.07), vec3(0.30, 0.40, 0.12), vnoise(p * 0.35));
-	col = mix(col, rows * (0.8 + 0.2 * sin(dot(p, vec2(2.3, 0.7)))), green * 0.65);
-	vec3 wheat = mix(vec3(0.62, 0.52, 0.28), vec3(0.72, 0.62, 0.34), vnoise(p * 0.5));
-	col = mix(col, wheat * (0.85 + 0.15 * sin(p.x * 3.1 + p.y * 0.4)), crop * 0.85);
+	// Fields, from the baked field map. Up close the soil shows between rows and furrows; from afar each strip
+	// closes into one coloured canopy, which is what makes the open fields read as stripes from a hill.
+	vec4 fl = sample_field(p);
+	int fid = int(fl.x);
+	float field_w = fl.y;
+	vec2 row_dir = vec2(sin(fl.z), cos(fl.z));
+	float across = dot(p, vec2(row_dir.y, -row_dir.x));
+	float row_gap = CROP_ROWS[fid];
+	float has_rows = step(0.01, row_gap);
+	float row = 0.5 + 0.5 * cos(across * TAU / max(row_gap, 0.1));          // 1 on a row/ridge, 0 between
+	float rows_near = has_rows * (1.0 - smoothstep(ROWS_FADE_START, ROWS_FADE_END, dist));
+	vec3 soil_c = alb(L_FIELD, p * TILE_FIELD).rgb * SOIL_TINT;
+	vec3 top = CROP_TOP[fid] * mix(0.86, 1.14, fl.w) * mix(0.9, 1.1, vnoise(p * 0.21));
+	// under a tall crop the ground you see between the stalks is shaded stems, not sunlit ears
+	float tall = step(0.5, CROP_HEIGHT[fid]);
+	top *= mix(1.0, mix(UNDER_CROP_SHADE, 1.0, smoothstep(22.0, 60.0, dist)), tall);
+	float cover = CROP_COVER[fid] * mix(1.0, mix(0.25, 1.0, row), rows_near);
+	vec3 fcol = mix(soil_c * mix(1.0, mix(0.7, 1.12, row), rows_near), top, cover);
+	// meadow-like fields (clover, hay, pasture) keep the turf texture and only shift its colour
+	float turf = float(fid == CROP_CLOVER || fid == CROP_HAY || fid == CROP_PASTURE);
+	fcol = mix(fcol, mix(col, top, TURF_TINT) * mix(1.0, mix(0.88, 1.05, row), rows_near), turf);
+	col = mix(col, fcol, field_w);
+	tn = mix(tn, nrm(L_FIELD, p * TILE_FIELD), field_w * (1.0 - turf) * (1.0 - cover * 0.7));
 
 	// Dirt shoulders blending into the packed road core.
 	float core = smoothstep(0.55, 0.95, s.r);
@@ -120,9 +149,20 @@ void fragment() {
 	tn = mix(tn, mix(nrm(L_DIRT, p * TILE_DIRT), nrm(L_ROAD, p * TILE_ROAD), core), rw);
 	rough = mix(rough, 0.97, rw);
 
+	// Cart track: s.b is the signed distance to the road's centre line. Two wheel ruts a cart-axle apart are worn
+	// dark and smooth, grass creeps back along the crown between them, and the shoulders stay loose dirt.
+	float lat = abs(s.b - 0.5) * ROAD_DIST_RANGE;
+	float track = rw * (1.0 - smoothstep(0.0, 0.5, s.g)) * (1.0 - smoothstep(60.0, 160.0, dist));
+	float wobble = (fbm3(p * 0.11) - 0.5) * 0.5;
+	float rut = 1.0 - smoothstep(RUT_HALF_WIDTH * 0.5, RUT_HALF_WIDTH, abs(lat - RUT_OFFSET - wobble));
+	float crown = (1.0 - smoothstep(0.1, RUT_OFFSET - RUT_HALF_WIDTH, lat)) * smoothstep(0.38, 0.62, fbm3(p * 0.7 + 3.0));
+	col = mix(col, col * RUT_DARKEN, rut * track);
+	rough = mix(rough, 0.72, rut * track);
+	col = mix(col, g0.rgb * grass_tint * 0.9, crown * track * 0.85);
+
 	// Cobblestone streets and plazas.
 	float cw = smoothstep(0.0, 1.0, s.g * 1.6 - 0.3);
-	col = mix(col, alb(L_COBBLE, p * TILE_COBBLE).rgb, cw);
+	col = mix(col, alb(L_COBBLE, p * TILE_COBBLE).rgb * COBBLE_TONE, cw);
 	tn = mix(tn, nrm(L_COBBLE, p * TILE_COBBLE), cw);
 	rough = mix(rough, 0.8, cw);
 
@@ -152,7 +192,7 @@ void fragment() {
 	// Macro colour variation + far forest canopy.
 	col *= mix(0.86, 1.10, macro) * mix(0.92, 1.05, macro2);
 	float canopy = s.a * smoothstep(canopy_fade.x, canopy_fade.y, dist);
-	col = mix(col, canopy_color * (0.8 + 0.4 * vnoise(p * 0.08)), canopy * 0.9);
+	col = mix(col, canopy_color * (0.7 + 0.6 * vnoise(p * 0.11)) * mix(0.85, 1.2, macro), canopy * 0.92);
 
 	// Detail normals fade with distance (approximate world-space perturbation for XZ-projected maps).
 	float nstr = mix(0.6, 0.15, far_t);

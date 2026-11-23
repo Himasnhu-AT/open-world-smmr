@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hwxpt6ievfrb"
-path="res://.godot/imported/guard_spearman_normal.png-f32d06b1b350c68ff077c33ab6a093fe.ctex"
+path.s3tc="res://.godot/imported/guard_spearman_normal.png-f32d06b1b350c68ff077c33ab6a093fe.s3tc.ctex"
+path.etc2="res://.godot/imported/guard_spearman_normal.png-f32d06b1b350c68ff077c33ab6a093fe.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e5c13e8390a08304546e3566b1ceee2b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/characters/guard_spearman_normal.png"
-dest_files=["res://.godot/imported/guard_spearman_normal.png-f32d06b1b350c68ff077c33ab6a093fe.ctex"]
+dest_files=["res://.godot/imported/guard_spearman_normal.png-f32d06b1b350c68ff077c33ab6a093fe.s3tc.ctex", "res://.godot/imported/guard_spearman_normal.png-f32d06b1b350c68ff077c33ab6a093fe.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

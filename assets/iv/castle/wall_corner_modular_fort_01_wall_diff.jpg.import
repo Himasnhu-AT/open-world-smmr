@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bndelvxjqcw2g"
-path="res://.godot/imported/wall_corner_modular_fort_01_wall_diff.jpg-75e5356978327441eb30f3c5237aa11d.ctex"
+path.s3tc="res://.godot/imported/wall_corner_modular_fort_01_wall_diff.jpg-75e5356978327441eb30f3c5237aa11d.s3tc.ctex"
+path.etc2="res://.godot/imported/wall_corner_modular_fort_01_wall_diff.jpg-75e5356978327441eb30f3c5237aa11d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "477e258ff49521ba764df15c6c4f6e43"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/castle/wall_corner_modular_fort_01_wall_diff.jpg"
-dest_files=["res://.godot/imported/wall_corner_modular_fort_01_wall_diff.jpg-75e5356978327441eb30f3c5237aa11d.ctex"]
+dest_files=["res://.godot/imported/wall_corner_modular_fort_01_wall_diff.jpg-75e5356978327441eb30f3c5237aa11d.s3tc.ctex", "res://.godot/imported/wall_corner_modular_fort_01_wall_diff.jpg-75e5356978327441eb30f3c5237aa11d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

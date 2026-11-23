@@ -20,6 +20,7 @@ var state: int = State.IDLE
 var timer: float = 0.0
 var speed: float = 1.25
 var home_yaw: float = 0.0
+var walk_anim: String = "walk"
 var _anim_accum: float = 0.0
 var _cur: String = ""
 var _yaw: float = 0.0
@@ -69,7 +70,7 @@ func _play(anim_name: String, blend: float = 0.25) -> void:
 	var full := "%s/%s" % [HumanAnims.LIB, anim_name]
 	if ap.has_animation(full):
 		ap.play(full, blend)
-		if anim_name == "walk":
+		if anim_name == "walk" or anim_name == "carry":
 			ap.speed_scale = speed / 1.25
 		else:
 			ap.speed_scale = 1.0
@@ -114,7 +115,7 @@ func _behave(delta: float) -> void:
 func _choose_destination() -> void:
 	if not road.is_empty():
 		state = State.WALK
-		_play("walk")
+		_play(walk_anim)
 		return
 	if nodes.is_empty():
 		timer = 5.0
@@ -149,7 +150,12 @@ func _walk(delta: float) -> void:
 			road_i += road_dir
 			if road_i < 0 or road_i >= road.size():
 				road_dir = -road_dir
-				road_i = clampi(road_i, 0, road.size() - 1)
+				road_i = clampi(road_i + road_dir, 0, road.size() - 1)
+				if role == "farmer":
+					# stop at the end of the strip and work a while before walking back
+					state = State.IDLE
+					timer = _rng.randf_range(8.0, 20.0)
+					_play("hammer" if _rng.randf() < 0.6 else "idle")
 		else:
 			path.remove_at(0)
 			if path.is_empty():

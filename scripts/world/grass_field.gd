@@ -2,9 +2,9 @@ extends MultiMeshInstance3D
 class_name GrassField
 ## Blade clumps in one MultiMesh, wrapped around the player by spatial_env_grass.gdshader.
 
-@export var radius: float = 42.0
-@export var spacing: float = 0.45
-@export var blades_per_clump: int = 9
+@export var radius: float = 34.0
+@export var spacing: float = 0.3
+@export var blades_per_clump: int = 12
 
 var _target: Node3D
 var _mat: ShaderMaterial
@@ -14,11 +14,7 @@ func setup(world: WorldData, target: Node3D) -> void:
 	_target = target
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://shaders/spatial_env_grass.gdshader")
-	_mat.set_shader_parameter("heightmap", world.height_tex)
-	_mat.set_shader_parameter("splatmap", world.splat_tex)
-	_mat.set_shader_parameter("world_half", world.half)
-	_mat.set_shader_parameter("hm_cell", world.cell)
-	_mat.set_shader_parameter("hm_n", float(world.n))
+	world.bind_maps(_mat)
 	_mat.set_shader_parameter("radius", radius)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -54,18 +50,14 @@ func _clump_mesh() -> ArrayMesh:
 	rng.seed = 5
 	for b in range(blades_per_clump):
 		var ang := rng.randf() * TAU
-		var off := Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(0.0, 0.18)
+		# one slim triangle per blade: many fine blades read as turf, a few fat ones read as plastic
+		var off := Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(0.0, 0.2)
 		var dir := Vector3(cos(ang + 1.3), 0, sin(ang + 1.3))
-		var lean := Vector3(rng.randf_range(-0.12, 0.12), 0, rng.randf_range(-0.12, 0.12))
-		var hgt := rng.randf_range(0.14, 0.32)
-		var w := rng.randf_range(0.016, 0.03)
-		var p0 := off - dir * w
-		var p1 := off + dir * w
-		var p2 := off - dir * w * 0.6 + Vector3.UP * hgt * 0.55 + lean * 0.4
-		var p3 := off + dir * w * 0.6 + Vector3.UP * hgt * 0.55 + lean * 0.4
-		var p4 := off + Vector3.UP * hgt + lean
-		var verts := [[p0, 0.0], [p1, 0.0], [p2, 0.55], [p3, 0.55], [p4, 1.0]]
-		var tris := [[0, 1, 2], [1, 3, 2], [2, 3, 4]]
+		var lean := Vector3(rng.randf_range(-0.1, 0.1), 0, rng.randf_range(-0.1, 0.1))
+		var hgt := rng.randf_range(0.09, 0.24)
+		var w := rng.randf_range(0.009, 0.016)
+		var verts := [[off - dir * w, 0.0], [off + dir * w, 0.0], [off + Vector3.UP * hgt + lean, 1.0]]
+		var tris := [[0, 1, 2]]
 		for tri in tris:
 			for vi in tri:
 				st.set_uv(Vector2(0.5, verts[vi][1]))

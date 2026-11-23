@@ -2,7 +2,7 @@ extends Node3D
 class_name SkyAndLight
 ## Environment, sun, sky and a slow day/night cycle. T fast-forwards time.
 
-@export var time_of_day: float = 9.5          # hours
+@export var time_of_day: float = 7.8          # hours; low morning sun gives the long shadows the landscape wants
 @export var minutes_per_game_day: float = 48.0
 @export var paused: bool = false
 
@@ -25,7 +25,7 @@ func _ready() -> void:
 	env.ambient_light_sky_contribution = 0.85
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX if "TONE_MAPPER_AGX" in Environment else Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.05
+	env.tonemap_exposure = 0.98
 	env.ssao_enabled = true
 	env.ssao_radius = 1.4
 	env.ssao_intensity = 1.8
@@ -52,17 +52,17 @@ func _ready() -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_density = 0.00042
+	env.fog_density = 0.00024
 	env.fog_light_color = Color(0.66, 0.74, 0.84)
 	env.fog_sun_scatter = 0.22
-	env.fog_aerial_perspective = 0.55
+	env.fog_aerial_perspective = 0.4
 	env.fog_sky_affect = 0.15
 	# low-lying haze in valleys and over the lakes
 	env.fog_height = 40.0
-	env.fog_height_density = 0.004
+	env.fog_height_density = 0.0012
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 0.98
-	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.08
+	env.adjustment_contrast = 1.12
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)

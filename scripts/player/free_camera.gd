@@ -117,5 +117,14 @@ func _process(delta: float) -> void:
 	player.global_position = Vector3(global_position.x, g + 0.2, global_position.z)
 
 
+## Puts the camera at pos looking at target (used by the --cam / --tour debug arguments).
+func look_from(pos: Vector3, target: Vector3) -> void:
+	global_position = pos
+	var f := (target - pos).normalized()
+	_yaw = atan2(-f.x, -f.z)
+	_pitch = asin(clampf(f.y, -1.0, 1.0))
+	rotation = Vector3(_pitch, _yaw, 0.0)
+
+
 func status_text() -> String:
 	return "FREE CAMERA   speed %d m/s   ·   WASD fly  ·  Q/E down/up  ·  Shift fast  ·  wheel speed  ·  1-9 towns  ·  F drop here" % int(speed)

@@ -149,12 +149,17 @@ func _build_map(root: Control) -> void:
 	tex.texture = world.map_tex
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.size = Vector2(860, 860)
-	tex.modulate = Color(1.0, 0.94, 0.82)
+	tex.modulate = Color(1.0, 0.98, 0.94)
 	holder.add_child(tex)
 	for s in world.data.settlements:
 		var uv := _map_uv(Vector2(s.x, s.z))
 		var l := _label(holder, _title_font if s.kind != "village" else _body_font, 22 if s.kind == "city" else 17, HORIZONTAL_ALIGNMENT_CENTER)
 		l.text = s.name
+		# brown ink on the parchment, with a pale halo so names stay readable over woods and fields
+		l.add_theme_color_override("font_color", Color(0.24, 0.13, 0.07))
+		l.add_theme_color_override("font_shadow_color", Color(0.95, 0.9, 0.76, 0.9))
+		l.add_theme_constant_override("shadow_offset_x", 0)
+		l.add_theme_constant_override("shadow_offset_y", 0)
 		l.size = Vector2(240, 30)
 		l.position = uv * 860.0 - Vector2(120, 34)
 	_map_marker = Control.new()
@@ -164,10 +169,8 @@ func _build_map(root: Control) -> void:
 		_map_marker.draw_polyline(PackedVector2Array([Vector2(0, -13), Vector2(8, 9), Vector2(0, 4), Vector2(-8, 9), Vector2(0, -13)]), Color(1, 0.95, 0.8), 1.5))
 	holder.add_child(_map_marker)
 	var title := _label(_map, _title_font, 34, HORIZONTAL_ALIGNMENT_CENTER)
-	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	title.position = Vector2(-400, 26)
-	title.size = Vector2(800, 50)
-	title.text = "The Margraviate of Ironvale  ·  Anno 1503"
+	_place(title, 0.5, 0.0, -600, 26, 1200, 50)
+	title.text = "A Survey of the Margraviate of Ironvale  ·  Anno 1743"
 
 
 func _map_uv(p: Vector2) -> Vector2:

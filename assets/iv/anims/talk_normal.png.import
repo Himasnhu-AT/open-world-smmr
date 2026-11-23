@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4nexx5v36m84"
-path="res://.godot/imported/talk_normal.png-9735ad18e827546a5c386deaed60ce0a.ctex"
+path.s3tc="res://.godot/imported/talk_normal.png-9735ad18e827546a5c386deaed60ce0a.s3tc.ctex"
+path.etc2="res://.godot/imported/talk_normal.png-9735ad18e827546a5c386deaed60ce0a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c0f82f1b05bc8afcc1ab69a72b6c617d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/anims/talk_normal.png"
-dest_files=["res://.godot/imported/talk_normal.png-9735ad18e827546a5c386deaed60ce0a.ctex"]
+dest_files=["res://.godot/imported/talk_normal.png-9735ad18e827546a5c386deaed60ce0a.s3tc.ctex", "res://.godot/imported/talk_normal.png-9735ad18e827546a5c386deaed60ce0a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=0

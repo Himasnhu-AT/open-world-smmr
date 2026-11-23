@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mk2f02pqgv61"
-path="res://.godot/imported/house_twin_gable_treelogedgeweathered_n.jpg-88be41279530b95cf94a8229445f3e05.ctex"
+path.s3tc="res://.godot/imported/house_twin_gable_treelogedgeweathered_n.jpg-88be41279530b95cf94a8229445f3e05.s3tc.ctex"
+path.etc2="res://.godot/imported/house_twin_gable_treelogedgeweathered_n.jpg-88be41279530b95cf94a8229445f3e05.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "53df03a7fc3b1399f5a58099a578ea7d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/buildings/house_twin_gable_treelogedgeweathered_n.jpg"
-dest_files=["res://.godot/imported/house_twin_gable_treelogedgeweathered_n.jpg-88be41279530b95cf94a8229445f3e05.ctex"]
+dest_files=["res://.godot/imported/house_twin_gable_treelogedgeweathered_n.jpg-88be41279530b95cf94a8229445f3e05.s3tc.ctex", "res://.godot/imported/house_twin_gable_treelogedgeweathered_n.jpg-88be41279530b95cf94a8229445f3e05.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0
