@@ -22,6 +22,10 @@ var _map: Control
 var _map_marker: Control
 var _current_place: String = ""
 var _mode: Label
+var _purse: Label
+var _map_targets: Control
+## Set by the world root: the game layer that knows the purse and where the current tasks point.
+var game: GameState
 const INK := Color(0.93, 0.88, 0.76)
 const SHADOW := Color(0, 0, 0, 0.75)
 
@@ -82,6 +86,10 @@ func setup(p_world: WorldData, p_camera: ThirdPersonAdventureCamera, p_player: N
 	_clock = _label(root, _title_font, 20, HORIZONTAL_ALIGNMENT_RIGHT)
 	_place(_clock, 1.0, 0.0, -260, 24, 230, 30)
 
+	_purse = _label(root, _title_font, 19, HORIZONTAL_ALIGNMENT_RIGHT)
+	_place(_purse, 1.0, 0.0, -320, 54, 290, 28)
+	_purse.add_theme_color_override("font_color", Color(0.95, 0.82, 0.5))
+
 	_hint = _label(root, _body_font, 19, HORIZONTAL_ALIGNMENT_LEFT)
 	_place(_hint, 0.0, 1.0, 26, -64, 1100, 40)
 	_hint.text = "WASD move  ·  Shift sprint  ·  Alt walk  ·  E interact / ride  ·  M map  ·  T pass time"
@@ -90,7 +98,7 @@ func setup(p_world: WorldData, p_camera: ThirdPersonAdventureCamera, p_player: N
 	_mode = _label(root, _title_font, 17, HORIZONTAL_ALIGNMENT_CENTER)
 	_place(_mode, 0.5, 1.0, -700, -70, 1400, 30)
 	_mode.add_theme_color_override("font_color", Color(1.0, 0.85, 0.55))
-	_hint.text += "  ·  F free camera"
+	_hint.text += "  ·  F free camera  ·  Esc menu"
 	_build_map(root)
 
 
@@ -182,6 +190,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_map.visible = not _map.visible
 
 
+func refresh_purse() -> void:
+	if game and _purse:
+		_purse.text = "%d thalers" % game.thalers
+
+
 func set_mode_hint(text: String) -> void:
 	_mode.text = text
 	_hint.visible = text == ""
@@ -226,10 +239,27 @@ func _process(delta: float) -> void:
 			var kinds := {"city": "Free Imperial City", "town": "Market Town", "village": "Village", "castle": "Seat of the Margrave"}
 			show_place(s.name, kinds.get(s.kind, ""))
 	if _map.visible:
+		if _map_targets == null:
+			_map_targets = Control.new()
+			_map_targets.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			(_map.get_node("Holder") as Control).add_child(_map_targets)
+			_map_targets.draw.connect(_draw_map_targets)
+		_map_targets.queue_redraw()
 		var holder := _map.get_node("Holder") as Control
 		_map_marker.position = _map_uv(Vector2(player.global_position.x, player.global_position.z)) * holder.size
 		_map_marker.rotation = PI - (camera.rotation.y if camera else 0.0)
 		_map_marker.queue_redraw()
+
+
+func _draw_map_targets() -> void:
+	if game == null:
+		return
+	var holder := _map.get_node("Holder") as Control
+	for t in game.targets():
+		var p := _map_uv(t.pos) * holder.size
+		var col := Color(1.0, 0.82, 0.3) if t.main else Color(0.55, 0.75, 1.0)
+		_map_targets.draw_arc(p, 16.0, 0.0, TAU, 32, col, 3.0)
+		_map_targets.draw_arc(p, 22.0, 0.0, TAU, 32, Color(0, 0, 0, 0.6), 1.5)
 
 
 func _draw_compass() -> void:
@@ -271,4 +301,13 @@ func _draw_compass() -> void:
 		if free and used.size() < 3:
 			used.append(x)
 			_compass.draw_string(_body_font, Vector2(x - 80, 64), "%s  %dm" % [marks_list[i][2], int(marks_list[i][0])], HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(INK, 0.85))
+	# task and errand markers: a filled diamond above the bar, with the distance
+	if game:
+		for t in game.targets():
+			var to_t: Vector2 = (t.pos as Vector2) - Vector2(pp.x, pp.z)
+			var d_t := wrapf(atan2(to_t.x, -to_t.y) - heading, -PI, PI)
+			var x_t := w * 0.5 + clampf(d_t / (fov * 0.5), -1.0, 1.0) * w * 0.5
+			var col := Color(1.0, 0.82, 0.3) if t.main else Color(0.7, 0.85, 1.0)
+			_compass.draw_colored_polygon(PackedVector2Array([Vector2(x_t, 0), Vector2(x_t + 7, 8), Vector2(x_t, 16), Vector2(x_t - 7, 8)]), col)
+			_compass.draw_string(_body_font, Vector2(x_t - 60, -4), "%dm" % int(to_t.length()), HORIZONTAL_ALIGNMENT_CENTER, 120, 13, col)
 	_compass.draw_line(Vector2(w * 0.5, 8), Vector2(w * 0.5, 38), Color(0.9, 0.3, 0.2), 2.0)

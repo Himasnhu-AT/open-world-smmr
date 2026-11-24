@@ -62,7 +62,9 @@ realistic late-medieval look. Ground textures are CC0 from ambientCG. Rock model
 | characters/guard_knight.glb | Medieval Knight | 0fdcd58c-93a5-4477-8726-9364729d7228 | https://www.summerengine.com/api/media/assets/0fdcd58c-93a5-4477-8726-9364729d7228/original | attribution |
 | characters/horse.glb | Horse | d30be2e3-d57e-5f13-83c8-32701a40e368 | https://www.summerengine.com/api/library/survival-nature/horse-378.glb | free |
 | nature/rock_cluster.glb (replaced) | Mossy Rock Formation | 6a3751a3 | Summer library | free |
-| anims/*.glb | Meshy clip donors: Idle_02, Casual_Walk, Run_03, Talk_with_Hands_Open, Stand_Talking_Angry, Discuss_While_Moving, Heavy_Hammer_Swing, Carry_Heavy_Object_Walk, Attack | various | Summer library | free |
+| anims/*.glb | Meshy clip donors: Talk_with_Hands_Open, Stand_Talking_Angry, Heavy_Hammer_Swing, Attack | various | Summer library | free |
+| anims/walk_std.glb | Untitled Model — walk (Meshy Walking_Woman) | 227aa797-d4f7-48a9-9a8a-4b3d17f3559f | https://www.summerengine.com/api/media/assets/227aa797-d4f7-48a9-9a8a-4b3d17f3559f/original | free |
+| anims/run_std.glb | Untitled Model — run (Meshy Run_02) | 38297ccb-fa74-45ee-b984-b180ad5ed440 | https://www.summerengine.com/api/media/assets/38297ccb-fa74-45ee-b984-b180ad5ed440/original | free |
 
 ## Textures (ambientCG, CC0 1.0)
 - textures/grass_*.jpg — ambientCG Grass004 (1K JPG) — https://ambientcg.com/view?id=Grass004
@@ -143,3 +145,32 @@ plants).
 Notes (2026-11-23): `characters/horse.glb` was welded, subdivided once and smooth-shaded in Blender (2.2k → 13k
 triangles; rig and clips unchanged). `buildings/church_baroque.glb` is the library original (30k triangles, 4096 px
 textures, high-quality compression) because it is seen up close on the city square.
+
+## Audio (Summer library)
+| file | title | asset id | license |
+|---|---|---|---|
+| audio/amb_birds.wav | SFX: Seamless loop: gentle birds re... | 8f8701c0-bdc5-4eaf-ac3c-82f26f4d2234 | free |
+| audio/amb_country.wav | SFX: Seamless loop: peaceful countr... | fb4ccf80-6b77-4e41-a56a-2cd9a927840a | free |
+| audio/amb_market.wav | SFX: Medieval marketplace with vend... | af5a5061-8d52-4a23-a42f-fe1e6f9c024e | free |
+| audio/amb_shore.wav | SFX: Seamless loop: calm ocean shor... | 918fccfa-724f-40a6-a447-cac9890d5e70 | free |
+| audio/amb_town.wav | SFX: Seamless loop of a small town ... | 33501de7-a133-4ff8-94fe-0dca398c1c8d | free |
+| audio/amb_wind.wav | SFX: Seamless loop: soft wind blowi... | 3129d94f-e0c2-48c4-8b78-83e2bc7e720f | free |
+| audio/hoof_1.wav | SFX: Foley one-shot: one horse hoof... | 7c1eeac0-9e05-409d-b916-8d2c4ab421f7 | free |
+| audio/hoof_2.wav | SFX: Foley one-shot: a horse hoof s... | 96003617-3a9c-44c1-99a6-09b2f858f1ac | free |
+| audio/hoof_gallop.wav | SFX: A looping, rhythmic horse gall... | 7aa7b7c5-7351-4feb-8b68-4bbcbfd1a943 | free |
+| audio/hoof_trot.wav | SFX: horse hooves trotting on packe... | 039e4cae-05f4-5de9-8a90-29bafdcd3dcb | free |
+| audio/music_daytime.mp3 | Music: Peaceful daytime exploration b... | 92132422-155b-4f65-81a8-3469bac0d111 | free |
+| audio/music_harpsichord.mp3 | Music: slow melancholic solo harpsich... | 950ecebd-936c-4550-9d49-1caf6b4c5d9b | free |
+| audio/music_lute.mp3 | Music: Loopable calm Renaissance-era ... | 72576532-3d84-4b80-9be8-087944e21b35 | free |
+| audio/music_pastoral.mp3 | Music: Pastoral daytime exploration t... | 24e14538-bae8-423a-9599-f4ed41069bd6 | free |
+| audio/step_dirt_1.wav | SFX: single footstep on dry dirt gr... | 0048b7fa-c944-451d-bc90-3aaa37a8d1c6 | free |
+| audio/step_dirt_2.wav | SFX: Single footstep on dirt ground... | 80aa61cd-f73e-43e0-a653-bf9c0a632df7 | free |
+| audio/step_dirt_3.wav | SFX: Single footstep on dry dirt, s... | bb885d0e-a526-4703-b1ff-5b78082f7e2f | free |
+| audio/step_dirt_4.wav | SFX: One footstep on soft dirt and ... | 506d1db1-442f-4eb9-bd42-1d7f5ec7f25f | free |
+| audio/step_stone_1.wav | SFX: Quiet single footstep on stone... | 4de24644-02e1-4f58-a781-ab23ad16b5e8 | free |
+| audio/step_stone_2.wav | SFX: single footstep on dry stone, ... | 6fccff45-8b05-4733-8e4e-03a74bbf1d31 | free |
+| audio/step_stone_3.wav | SFX: Single footstep on dry stone, ... | 9bc1cc1f-37f9-47d6-9b75-e56e8a80e174 | free |
+| audio/step_stone_4.wav | SFX: Single footstep on a dry stone... | e8d192c7-46c2-4ae2-a6d7-b66ce28c0b39 | free |
+| audio/ui_coin.wav | SFX: single light coin pickup, soft... | 133f5b64-7191-4925-96a4-efc826bbf490 | free |
+| audio/ui_quest_done.wav | SFX: Short warm quest-complete chim... | 0c615fe8-f543-5a52-9ebe-9a6e0914ecfa | free |
+| audio/ui_quest_new.wav | SFX: quest accept sound like skyrim... | 228b2bd6-930d-5f44-ac72-d5adf9bf34ec | free |

@@ -14,8 +14,9 @@ var _cam_init: bool = false
 
 func _ready() -> void:
 	super._ready()
-	walk_speed = 5.0
-	sprint_speed = 7.6
+	# matched to the run clip: its feet cover ~3.1 m/s at rate 1, so a jog plays it at 1.27x and a sprint at 1.6x
+	walk_speed = 4.0
+	sprint_speed = 6.0
 	floor_max_angle = deg_to_rad(48.0)
 
 
@@ -34,7 +35,7 @@ func _physics_process(delta: float) -> void:
 	var walking := Input.is_key_pressed(KEY_ALT)
 	var saved := walk_speed
 	if walking:
-		walk_speed = 1.6
+		walk_speed = 1.4
 	var before := global_position
 	super._physics_process(delta)
 	walk_speed = saved
@@ -110,11 +111,11 @@ func _camera_feel(speed: float, delta: float) -> void:
 		_base_height = camera.height_offset
 	var riding := horse != null
 	var t := clampf(speed / 15.0, 0.0, 1.0)
-	var want_len := (_base_spring + 2.4 + t * 1.6) if riding else (_base_spring + clampf(speed / 7.6, 0.0, 1.0) * 0.6)
+	var want_len := (_base_spring + 2.4 + t * 1.6) if riding else (_base_spring + clampf(speed / sprint_speed, 0.0, 1.0) * 0.6)
 	var want_h := (_base_height + 1.3) if riding else _base_height
 	camera.spring_arm.spring_length = lerpf(camera.spring_arm.spring_length, want_len, 1.0 - exp(-3.0 * delta))
 	camera.height_offset = lerpf(camera.height_offset, want_h, 1.0 - exp(-3.0 * delta))
 	var cam := camera.get_camera()
 	if cam:
-		var want_fov := 70.0 + (t * 10.0 if riding else clampf((speed - 5.0) / 2.6, 0.0, 1.0) * 5.0)
+		var want_fov := 70.0 + (t * 10.0 if riding else clampf((speed - walk_speed) / maxf(sprint_speed - walk_speed, 0.1), 0.0, 1.0) * 5.0)
 		cam.fov = lerpf(cam.fov, want_fov, 1.0 - exp(-2.5 * delta))

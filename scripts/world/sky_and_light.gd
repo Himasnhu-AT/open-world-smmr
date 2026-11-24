@@ -93,19 +93,32 @@ func _process(delta: float) -> void:
 	_apply()
 
 
+## 0 by day, 1 in full night; lanterns and sound read it.
+var night_amount: float = 0.0
+
+
 func _apply() -> void:
-	# Sun path: rises in the east (+X), sets in the west, peaks ~58 deg in the south.
+	# Sun path: rises in the east (+X) at 6:00, peaks ~58 deg in the south at noon, sets in the west at 18:00,
+	# and keeps going below the horizon at night.
 	var t := (time_of_day - 6.0) / 12.0 * PI
 	var elev := sin(t) * deg_to_rad(58.0)
-	# phi: 0 = east (+X) at 6:00, PI/2 = south (+Z) at noon, PI = west at 18:00
-	var phi := t
-	var dir := Vector3(cos(phi) * cos(elev), sin(elev), sin(phi) * cos(elev)).normalized()
-	if dir.y < -0.05:
-		dir = Vector3(dir.x, -dir.y * 0.6, dir.z).normalized()  # moonlight from above at night
-	sun.look_at_from_position(Vector3.ZERO, -dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.FORWARD)
-	var day := smoothstep(-0.05, 0.25, sin(t))
-	var golden := 1.0 - smoothstep(0.05, 0.45, sin(t))
-	sun.light_energy = lerpf(0.08, 1.55, day)
-	sun.light_color = Color(0.62, 0.7, 1.0).lerp(Color(1.0, 0.93, 0.84).lerp(Color(1.0, 0.68, 0.42), golden * 0.8), day)
-	env.ambient_light_energy = lerpf(0.18, 1.0, day)
-	env.fog_light_color = Color(0.08, 0.1, 0.16).lerp(Color(0.66, 0.74, 0.84).lerp(Color(0.86, 0.7, 0.55), golden * 0.6), day)
+	var sun_dir := Vector3(cos(t) * cos(elev), sin(elev), sin(t) * cos(elev)).normalized()
+	# The moon rides opposite the sun, a little lower.
+	var moon_dir := Vector3(-sun_dir.x, maxf(-sun_dir.y * 0.8, 0.12), -sun_dir.z * 0.8 + 0.25).normalized()
+	var day := smoothstep(-0.16, 0.20, sun_dir.y)
+	night_amount = 1.0 - day
+	var golden := (1.0 - smoothstep(0.05, 0.45, sun_dir.y)) * day
+	# One directional light: the sun by day, the moon by night (switched while it is at its dimmest).
+	var use_moon := sun_dir.y < -0.04
+	var light_dir := moon_dir if use_moon else Vector3(sun_dir.x, maxf(sun_dir.y, 0.03), sun_dir.z).normalized()
+	sun.look_at_from_position(Vector3.ZERO, -light_dir, Vector3.UP if absf(light_dir.y) < 0.99 else Vector3.FORWARD)
+	var sun_energy := 1.55 * smoothstep(-0.04, 0.22, sun_dir.y)
+	var moon_energy := 0.42 * smoothstep(0.04, 0.22, -sun_dir.y)
+	sun.light_energy = moon_energy if use_moon else maxf(sun_energy, 0.02)
+	sun.light_color = Color(0.55, 0.66, 1.0) if use_moon else Color(1.0, 0.93, 0.84).lerp(Color(1.0, 0.66, 0.40), golden * 0.85)
+	env.ambient_light_energy = lerpf(0.42, 1.0, day)
+	env.tonemap_exposure = lerpf(1.45, 0.98, day)
+	env.fog_light_color = Color(0.025, 0.035, 0.06).lerp(Color(0.66, 0.74, 0.84).lerp(Color(0.86, 0.7, 0.55), golden * 0.6), day)
+	sky_mat.set_shader_parameter("day_amount", day)
+	sky_mat.set_shader_parameter("sun_direction", sun_dir)
+	sky_mat.set_shader_parameter("moon_direction", moon_dir)

@@ -15,11 +15,24 @@ deer, rutted cart roads planted as avenues, townsfolk, field hands, travellers, 
 | Walk | Alt |
 | Interact · talk · mount / dismount | E |
 | Map | M |
+| Pause menu: journal, save, settings | Esc |
 | Pass time (hold) | T |
 | Free camera on / drop player here | F |
 | Free camera: fly · down/up · fast · slow · speed | WASD · Q/E · Shift · Alt · mouse wheel |
 | Free camera: fly to a settlement | 1–9, 0 |
 | Release / recapture mouse | Esc / click |
+
+## The game
+- **Tasks:** a short chain starts you off (reach Hernsberg, find work, carry a letter to Ostbruck and the reply to
+  Velmark, then survey every settlement). Townsfolk also hand out courier errands. The task panel, a gold diamond on the
+  compass and a ring on the map point at where to go.
+- **Thalers and discovery:** every settlement you first enter pays a few thalers; tasks and errands pay more.
+- **Journal:** in the pause menu: purse, current task, places known, a log.
+- **Saving:** automatic (every 2 minutes, on discoveries and task steps, and on quit) to `user://ironvale_save.json`;
+  the game resumes there on start. New Game in the pause menu starts over.
+- **Sound:** ambience that follows place and time of day, footsteps, hooves, a quiet music playlist.
+- **Night:** stars and moonlight; street lanterns light up in the towns after dusk.
+See `docs/AUDIT.md` for the playtest behind this and what is still missing.
 
 ## Loading
 The game opens on a loading screen while it preloads every model and animation on background threads, bakes tree
@@ -53,8 +66,14 @@ See `docs/WORLD_TECH.md` for the research and design. In short:
   wrapped GPU grass (short on pasture, dark under trees); wrapped GPU crops (`CropField`: stalks and ears per crop,
   wind waves); per-settlement streaming of buildings/walls/props; animals (`AnimalManager`: wander, graze, deer bolt;
   the models are unrigged, so the gait is a vertex shader); sky with day/night cycle.
-- People (`scripts/npc/`): 18 Meshy-rigged townsfolk, countrywomen, gentry and officers share one clip set,
-  retargeted per rig at load (`HumanAnims`), wander waypoint graphs, talk when you press E (lines are of the 1740s:
+- People (`scripts/npc/`): 18 Meshy-rigged townsfolk, countrywomen, gentry and officers share one clip set
+  (`HumanAnims`). Library clips are retargeted per rig at load, corrected for each model's rest pose. The walk is
+  Meshy's standard walk as it comes. The run keeps the clip's legs but limits its forward pitch to 10 degrees and
+  drives the arms from the opposite thigh, because the clip was made on a child-proportioned figure. Each gait clip's
+  ground speed is measured from its planted feet and playback is matched to it (walk 1.15 m/s, run 3.1 m/s at rate
+  1; the player jogs at 4.0 and sprints at 6.0 m/s). Standing idle and the riding seat are posed per skeleton from
+  limb directions instead of clips. `tools/dev/anim_check.tscn` lines the models up playing any clip beside the rig
+  it was made on. They wander waypoint graphs, talk when you press E (lines are of the 1740s:
   turnpikes, recruiting sergeants, potatoes, coffee on the quay); field hands walk the balks; road travellers and
   gate sentries.
 - Horses (`scripts/horse/`): walk / trot / gallop with speed-dependent turning; camera pulls back at speed.

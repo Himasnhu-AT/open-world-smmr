@@ -137,6 +137,7 @@ func _make(model_key: String, role: String, seed_value: int) -> Villager:
 	var v := Villager.new()
 	var names: Array = NAMES[role]
 	v.init(_world, self, ps.instantiate() as Node3D, "res://assets/iv/%s.glb" % model_key, role, names[seed_value % names.size()], seed_value)
+	v.look_target = _player.get_node_or_null("LookTarget") as Node3D
 	add_child(v)
 	return v
 
@@ -249,7 +250,6 @@ func _manage_workers(pp: Vector3) -> void:
 			return
 		v.road = [[pts[0][0], 0.0, pts[0][1]], [pts[1][0], 0.0, pts[1][1]]]
 		v.road_i = 1
-		v.walk_anim = "carry" if i % 3 == 0 else "walk"
 		v.place_at(Vector2(float(pts[0][0]), float(pts[0][1])), 0.0)
 		v.state = Villager.State.WALK
 		v._play(v.walk_anim)
@@ -258,5 +258,12 @@ func _manage_workers(pp: Vector3) -> void:
 
 
 func speak(v: Villager) -> void:
+	# a task or an errand takes precedence over small talk
+	var game := GameState.instance
+	if game:
+		var line := game.on_talk(_world.settlement_near(v.global_position, 30.0))
+		if line != "":
+			said.emit(v.display_name, line)
+			return
 	var lines: Array = LINES.get(v.role, LINES.folk)
 	said.emit(v.display_name, lines[_rng.randi() % lines.size()])

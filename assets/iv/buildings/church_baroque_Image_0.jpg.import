@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csnogyjhgd4os"
-path="res://.godot/imported/church_baroque_Image_0.jpg-87ea3bb546cf81cd35a1f8fbc2acbc9d.ctex"
+path.bptc="res://.godot/imported/church_baroque_Image_0.jpg-87ea3bb546cf81cd35a1f8fbc2acbc9d.bptc.ctex"
+path.astc="res://.godot/imported/church_baroque_Image_0.jpg-87ea3bb546cf81cd35a1f8fbc2acbc9d.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "45806898cd7f7c3f69a859b1e2fba27b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/buildings/church_baroque_Image_0.jpg"
-dest_files=["res://.godot/imported/church_baroque_Image_0.jpg-87ea3bb546cf81cd35a1f8fbc2acbc9d.ctex"]
+dest_files=["res://.godot/imported/church_baroque_Image_0.jpg-87ea3bb546cf81cd35a1f8fbc2acbc9d.bptc.ctex", "res://.godot/imported/church_baroque_Image_0.jpg-87ea3bb546cf81cd35a1f8fbc2acbc9d.astc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -16,6 +16,9 @@ var animals: AnimalManager
 
 
 var loading: LoadingScreen
+var game: GameState
+var audio: AudioManager
+var pause_menu: PauseMenu
 var free_cam: FreeCamera
 var _preloaded: Array = []
 
@@ -139,7 +142,34 @@ func _build() -> void:
 	add_child(free_cam)
 	free_cam.setup(world, player, cam_rig)
 	free_cam.toggled.connect(func(on): whud.set_mode_hint(free_cam.status_text() if on else ""))
+
+	var lights := TownLights.new()
+	lights.name = "TownLights"
+	add_child(lights)
+	lights.setup(world, player, sky)
+
+	# the game layer: purse, tasks, errands, discovery, saving; then sound and the pause menu
+	game = GameState.new()
+	game.name = "Game"
+	add_child(game)
+	game.setup(world, player, sky, cam_rig)
+	whud.game = game
+	game.changed.connect(_on_game_changed)
+	game.notify.connect(whud.show_place)
+	audio = AudioManager.new()
+	audio.name = "Audio"
+	add_child(audio)
+	audio.setup(world, player, sky)
+	game.sfx.connect(audio.play_ui)
+	game.apply_settings()
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
+	pause_menu.setup(game)
+	# a saved game puts the player back where they left off (not when dev arguments place the camera or player)
 	_apply_dev_args()
+	if not _dev_placed:
+		game.load_game()
 
 	# 2. wait for the streamers to finish everything around the start
 	var start_ms := Time.get_ticks_msec()
@@ -159,9 +189,10 @@ func _build() -> void:
 	for i in range(30):
 		loading.set_progress(0.94 + 0.05 * i / 30.0, "Waiting for the morning mist to lift")
 		await get_tree().process_frame
-	hud.set_objective("Explore the Margraviate. Find a horse and ride to Hernsberg.")
 	if not free_cam.active:
 		player.process_mode = Node.PROCESS_MODE_INHERIT
+	game.begin()
+	pause_menu.enabled = true
 	if _dev_mount and has_node("Horses") and $Horses.get_child_count() > 0:
 		var nearest: Horse = null
 		for h: Node in $Horses.get_children():
@@ -175,6 +206,11 @@ func _build() -> void:
 	perf_text = "world built in %d ms" % (Time.get_ticks_msec() - t0)
 	_log_perf()
 	loading.finish()
+
+
+func _on_game_changed() -> void:
+	hud.set_objective(game.objective_text())
+	whud.refresh_purse()
 
 
 ## Debug arguments after "--" on the command line, for looking at a spot without walking there:
@@ -191,6 +227,8 @@ var _tour: Array = []
 var _tour_i: int = -1
 var _perf_path: String = ""
 var _dev_mount: bool = false
+## True when a dev argument put the player or camera somewhere (then the saved game is not loaded over it).
+var _dev_placed: bool = false
 
 
 func _apply_dev_args() -> void:
@@ -205,20 +243,26 @@ func _apply_dev_args() -> void:
 			sky.time_of_day = float(val)
 			sky.paused = true
 		elif a.begins_with("--at="):
+			_dev_placed = true
 			var v := val.split_floats(",")
 			if v.size() >= 2:
 				player.global_position = Vector3(v[0], world.height_at(v[0], v[1]) + 0.6, v[1])
 				if v.size() >= 3:
 					cam_rig.set("_yaw", deg_to_rad(v[2]))
 		elif a.begins_with("--cam="):
+			_dev_placed = true
 			_tour.append(val.split_floats(","))
 		elif a.begins_with("--tour="):
+			_dev_placed = true
 			for part in val.split(";", false):
 				_tour.append(part.split_floats(","))
 		elif a.begins_with("--perflog="):
 			_perf_path = val
 		elif a == "--mount":
 			_dev_mount = true
+			_dev_placed = true
+		elif a == "--nosave":
+			_dev_placed = true
 		elif a == "--bench":
 			bench_mode = true
 		elif a.begins_with("--fx="):
@@ -352,6 +396,10 @@ func _build_player() -> void:
 	scs.position = Vector3(0, 1.0, 0)
 	sensor.add_child(scs)
 	player.add_child(sensor)
+	var look := Node3D.new()
+	look.name = "LookTarget"
+	look.position = Vector3(0, 1.6, 0)
+	player.add_child(look)
 	var y := world.height_at(ps.x, ps.z) + 0.6
 	player.position = Vector3(ps.x, y, ps.z)
 	add_child(player)

@@ -25,6 +25,16 @@ var _anim_accum: float = 0.0
 var _cur: String = ""
 var _yaw: float = 0.0
 var _rng := RandomNumberGenerator.new()
+## What the head turns toward when it is near (the player's head marker). Set by NpcManager.
+var look_target: Node3D
+var _skel: Skeleton3D
+var _head: int = -1
+var _neck: int = -1
+var _look: float = 0.0
+## The head starts to turn inside this distance and is fully attentive well inside it.
+const LOOK_RANGE := 6.5
+const LOOK_YAW_LIMIT := 1.15
+const LOOK_PITCH_LIMIT := 0.4
 
 
 func init(p_world: WorldData, p_manager: Node, model: Node3D, model_path: String, p_role: String, p_name: String, seed_value: int) -> void:
@@ -38,6 +48,10 @@ func init(p_world: WorldData, p_manager: Node, model: Node3D, model_path: String
 	ap = HumanAnims.attach(model, model_path)
 	if ap:
 		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_skel = model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if _skel:
+		_head = _skel.find_bone("Head")
+		_neck = _skel.find_bone("neck")
 	var area := AdventureInteractable.new()
 	area.display_name = display_name
 	area.prompt_text = "E  Talk to %s" % display_name
@@ -70,8 +84,8 @@ func _play(anim_name: String, blend: float = 0.25) -> void:
 	var full := "%s/%s" % [HumanAnims.LIB, anim_name]
 	if ap.has_animation(full):
 		ap.play(full, blend)
-		if anim_name == "walk" or anim_name == "carry":
-			ap.speed_scale = speed / 1.25
+		if anim_name == "walk":
+			ap.speed_scale = speed / HumanAnims.ground_speed("walk", 1.2)
 		else:
 			ap.speed_scale = 1.0
 		_cur = anim_name
@@ -89,7 +103,46 @@ func tick(delta: float, dist: float, frame: int) -> void:
 	var every := 1 if dist < 45.0 else (2 if dist < 80.0 else 4)
 	if ap and (frame + get_instance_id()) % every == 0:
 		ap.advance(_anim_accum)
+		_look_at_target(dist, _anim_accum)
 		_anim_accum = 0.0
+
+
+## Turns the neck and head toward look_target on top of the clip that was just applied. The animation is advanced
+## by hand (see tick), so writing the two bone poses straight after it does not fight anything.
+func _look_at_target(dist: float, delta: float) -> void:
+	if _skel == null or _head < 0 or look_target == null:
+		return
+	var want := 0.0
+	if dist < LOOK_RANGE:
+		want = clampf((LOOK_RANGE - dist) / 2.0, 0.0, 1.0)
+		if state == State.TALK:
+			want = 1.0
+	_look = lerpf(_look, want, 1.0 - exp(-5.0 * delta))
+	if _look < 0.01:
+		return
+	var head_world := global_position + Vector3.UP * 1.6
+	var to := global_transform.basis.inverse() * (look_target.global_position - head_world)
+	var flat := Vector2(to.x, to.z).length()
+	if flat < 0.05:
+		return
+	var yaw := atan2(to.x, to.z)
+	if absf(yaw) > 2.2:      # behind: do not crane round, let the eyes rest forward
+		return
+	yaw = clampf(yaw, -LOOK_YAW_LIMIT, LOOK_YAW_LIMIT) * _look
+	var pitch := clampf(-atan2(to.y, flat), -LOOK_PITCH_LIMIT, LOOK_PITCH_LIMIT) * _look
+	_turn_bone(_neck, yaw * 0.4, pitch * 0.3)
+	_turn_bone(_head, yaw * 0.6, pitch * 0.7)
+
+
+## Rotates one bone by a yaw about the model's up axis and a pitch about its right axis, in model space.
+func _turn_bone(bone: int, yaw: float, pitch: float) -> void:
+	if bone < 0:
+		return
+	var parent := _skel.get_bone_parent(bone)
+	var parent_g := _skel.get_bone_global_pose(parent).basis.get_rotation_quaternion() if parent >= 0 else Quaternion.IDENTITY
+	var g := _skel.get_bone_global_pose(bone).basis.get_rotation_quaternion()
+	var turned := Quaternion(Vector3.UP, yaw) * Quaternion(Vector3.RIGHT, pitch) * g
+	_skel.set_bone_pose_rotation(bone, (parent_g.inverse() * turned).normalized())
 
 
 func _behave(delta: float) -> void:
@@ -175,7 +228,7 @@ func _arrive() -> void:
 	if role == "smith" and r < 0.7:
 		_play("hammer")
 	elif r < 0.3:
-		_play("discuss")
+		_play("talk")
 	else:
 		_play("idle")
 
