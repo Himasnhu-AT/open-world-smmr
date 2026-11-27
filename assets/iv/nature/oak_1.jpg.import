@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://wdnfp25llfkq"
-path="res://.godot/imported/oak_1.jpg-18328db8bcd2b4a851b99a581bec0e93.ctex"
+path.s3tc="res://.godot/imported/oak_1.jpg-18328db8bcd2b4a851b99a581bec0e93.s3tc.ctex"
+path.etc2="res://.godot/imported/oak_1.jpg-18328db8bcd2b4a851b99a581bec0e93.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3eebdd1c4b38b0a654fae3b32fb598bc"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/nature/oak_1.jpg"
-dest_files=["res://.godot/imported/oak_1.jpg-18328db8bcd2b4a851b99a581bec0e93.ctex"]
+dest_files=["res://.godot/imported/oak_1.jpg-18328db8bcd2b4a851b99a581bec0e93.s3tc.ctex", "res://.godot/imported/oak_1.jpg-18328db8bcd2b4a851b99a581bec0e93.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=0

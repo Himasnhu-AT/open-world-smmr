@@ -8,7 +8,12 @@ const PROP_RANGE := 320.0
 const BUILDING_RANGE := 1900.0
 const LANDMARK_RANGE := 3200.0
 const BATCH_CELL := 192.0
-const NO_COLLIDE := ["props/barrel", "props/wine_barrel", "props/bucket", "props/lantern_wood", "props/spinning_wheel", "props/campfire"]
+const NO_COLLIDE := ["props/barrel", "props/wine_barrel", "props/bucket", "props/lantern_wood", "props/spinning_wheel", "props/campfire", "props/beehive", "props/wheat_sheaf", "props/gravestone", "props/rowboat"]
+## Fraction of a landing stage's height taken up by the piles below the deck: the collision box stops at the deck.
+const DOCK_DECK := 0.6
+## The gateway arch (castle/wall_gate): the opening runs from GATE_PIER to GATE_LENGTH - GATE_PIER along its length.
+const GATE_PIER := 1.95
+const GATE_LENGTH := 7.41
 
 @export var spawn_per_frame: int = 5
 
@@ -202,6 +207,16 @@ func _add_collision(g: Dictionary, it: Array) -> void:
 	var w := float(c.w) * s
 	var h := float(c.h) * s
 	var dd := float(c.d) * s
+	if key == "castle/wall_gate":
+		for z0 in [0.0, GATE_LENGTH - GATE_PIER]:
+			var pier := CollisionShape3D.new()
+			var pbox := BoxShape3D.new()
+			pbox.size = Vector3(w, h, GATE_PIER * s)
+			pier.shape = pbox
+			pier.position = Vector3(float(c.cx) * s, h * 0.5, (z0 + GATE_PIER * 0.5) * s)
+			body.add_child(pier)
+		(g.node as Node).add_child(body)
+		return
 	if key == "castle/tower_round":
 		var cyl := CylinderShape3D.new()
 		cyl.radius = w * 0.46
@@ -211,6 +226,8 @@ func _add_collision(g: Dictionary, it: Array) -> void:
 	else:
 		var box := BoxShape3D.new()
 		var shrink := 0.86 if kind == "b" else 0.95
+		if key == "props/dock":
+			h *= DOCK_DECK
 		box.size = Vector3(w * shrink, h, dd * shrink)
 		cs.shape = box
 		cs.position = Vector3(float(c.cx) * s, h * 0.5, float(c.cz) * s)

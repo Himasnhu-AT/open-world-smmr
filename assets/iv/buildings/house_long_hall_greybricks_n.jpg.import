@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4gquuy6v5cv6"
-path="res://.godot/imported/house_long_hall_greybricks_n.jpg-ab9c38a865c2c4bd0463c9733b761e89.ctex"
+path.s3tc="res://.godot/imported/house_long_hall_greybricks_n.jpg-ab9c38a865c2c4bd0463c9733b761e89.s3tc.ctex"
+path.etc2="res://.godot/imported/house_long_hall_greybricks_n.jpg-ab9c38a865c2c4bd0463c9733b761e89.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7ee2d2041ec49ba14ed9dddea6046d6c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/buildings/house_long_hall_greybricks_n.jpg"
-dest_files=["res://.godot/imported/house_long_hall_greybricks_n.jpg-ab9c38a865c2c4bd0463c9733b761e89.ctex"]
+dest_files=["res://.godot/imported/house_long_hall_greybricks_n.jpg-ab9c38a865c2c4bd0463c9733b761e89.s3tc.ctex", "res://.godot/imported/house_long_hall_greybricks_n.jpg-ab9c38a865c2c4bd0463c9733b761e89.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

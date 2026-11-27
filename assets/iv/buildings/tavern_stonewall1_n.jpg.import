@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcrq18ea2bcxb"
-path="res://.godot/imported/tavern_stonewall1_n.jpg-b395640808beae02c74c9670a8db9cf2.ctex"
+path.s3tc="res://.godot/imported/tavern_stonewall1_n.jpg-b395640808beae02c74c9670a8db9cf2.s3tc.ctex"
+path.etc2="res://.godot/imported/tavern_stonewall1_n.jpg-b395640808beae02c74c9670a8db9cf2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "26426e6a87f89b49da786fc0a106bf21"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/buildings/tavern_stonewall1_n.jpg"
-dest_files=["res://.godot/imported/tavern_stonewall1_n.jpg-b395640808beae02c74c9670a8db9cf2.ctex"]
+dest_files=["res://.godot/imported/tavern_stonewall1_n.jpg-b395640808beae02c74c9670a8db9cf2.s3tc.ctex", "res://.godot/imported/tavern_stonewall1_n.jpg-b395640808beae02c74c9670a8db9cf2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

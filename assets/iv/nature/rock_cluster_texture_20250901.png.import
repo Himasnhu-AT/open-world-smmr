@@ -2,10 +2,12 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ceou0rscut6xk"
-path="res://.godot/imported/rock_cluster_texture_20250901.png-680daacb254243866f34ba13033bd505.ctex"
+uid="uid://eeg3yqh16bdq"
+path.s3tc="res://.godot/imported/rock_cluster_texture_20250901.png-680daacb254243866f34ba13033bd505.s3tc.ctex"
+path.etc2="res://.godot/imported/rock_cluster_texture_20250901.png-680daacb254243866f34ba13033bd505.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2452d4df99c7bb3c7a6ca3e60919cdd5"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/nature/rock_cluster_texture_20250901.png"
-dest_files=["res://.godot/imported/rock_cluster_texture_20250901.png-680daacb254243866f34ba13033bd505.ctex"]
+dest_files=["res://.godot/imported/rock_cluster_texture_20250901.png-680daacb254243866f34ba13033bd505.s3tc.ctex", "res://.godot/imported/rock_cluster_texture_20250901.png-680daacb254243866f34ba13033bd505.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=0

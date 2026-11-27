@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://h7bpesbu4lg"
-path="res://.godot/imported/iron_gate_large_iron_gate_diff.jpg-1b4e607b3a220ce0498164e19c2c77c4.ctex"
+path.s3tc="res://.godot/imported/iron_gate_large_iron_gate_diff.jpg-1b4e607b3a220ce0498164e19c2c77c4.s3tc.ctex"
+path.etc2="res://.godot/imported/iron_gate_large_iron_gate_diff.jpg-1b4e607b3a220ce0498164e19c2c77c4.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4f4720a42b2aeeb0df34f84468b6c9ff"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/castle/iron_gate_large_iron_gate_diff.jpg"
-dest_files=["res://.godot/imported/iron_gate_large_iron_gate_diff.jpg-1b4e607b3a220ce0498164e19c2c77c4.ctex"]
+dest_files=["res://.godot/imported/iron_gate_large_iron_gate_diff.jpg-1b4e607b3a220ce0498164e19c2c77c4.s3tc.ctex", "res://.godot/imported/iron_gate_large_iron_gate_diff.jpg-1b4e607b3a220ce0498164e19c2c77c4.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnlus2vx4grhn"
-path="res://.godot/imported/house_long_hall_windowsblue2_day.jpg-ca23e6cda221687a246b9c6a3e7c1a13.ctex"
+path.s3tc="res://.godot/imported/house_long_hall_windowsblue2_day.jpg-ca23e6cda221687a246b9c6a3e7c1a13.s3tc.ctex"
+path.etc2="res://.godot/imported/house_long_hall_windowsblue2_day.jpg-ca23e6cda221687a246b9c6a3e7c1a13.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "921eecb87e4e74026ff5e8822e631ce6"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/buildings/house_long_hall_windowsblue2_day.jpg"
-dest_files=["res://.godot/imported/house_long_hall_windowsblue2_day.jpg-ca23e6cda221687a246b9c6a3e7c1a13.ctex"]
+dest_files=["res://.godot/imported/house_long_hall_windowsblue2_day.jpg-ca23e6cda221687a246b9c6a3e7c1a13.s3tc.ctex", "res://.godot/imported/house_long_hall_windowsblue2_day.jpg-ca23e6cda221687a246b9c6a3e7c1a13.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

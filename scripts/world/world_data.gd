@@ -11,6 +11,7 @@ var water: float = 0.0
 var heights: PackedFloat32Array
 var height_tex: ImageTexture
 var splat_tex: ImageTexture
+var field_tex: ImageTexture
 var data: Dictionary = {}
 var catalog: Dictionary = {}
 var veg_raw: PackedFloat32Array
@@ -41,9 +42,24 @@ func load_world() -> void:
 	var simg := Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, sb)
 	simg.generate_mipmaps()
 	splat_tex = ImageTexture.create_from_image(simg)
+	var fb := FileAccess.get_file_as_bytes("res://world/field.rgba8")
+	var fimg := Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, fb)
+	fimg.generate_mipmaps()
+	field_tex = ImageTexture.create_from_image(fimg)
 	veg_raw = FileAccess.get_file_as_bytes("res://world/veg.bin").to_float32_array()
 	if ResourceLoader.exists("res://world/preview.png"):
 		map_tex = load("res://world/preview.png")
+
+
+## Gives a material every baked map the terrain include (spatial_env_terrain_common.gdshaderinc) samples.
+func bind_maps(mat: ShaderMaterial) -> void:
+	mat.set_shader_parameter("heightmap", height_tex)
+	mat.set_shader_parameter("splatmap", splat_tex)
+	mat.set_shader_parameter("fieldmap_ids", field_tex)
+	mat.set_shader_parameter("fieldmap_cover", field_tex)
+	mat.set_shader_parameter("world_half", half)
+	mat.set_shader_parameter("hm_cell", cell)
+	mat.set_shader_parameter("hm_n", float(n))
 
 
 func height_at(x: float, z: float) -> float:

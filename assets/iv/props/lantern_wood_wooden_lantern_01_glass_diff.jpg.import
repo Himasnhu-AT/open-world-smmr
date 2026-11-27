@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2cylrix8r7pt"
-path="res://.godot/imported/lantern_wood_wooden_lantern_01_glass_diff.jpg-118ae8ce6f2cb528d67552fcb28a1a3c.ctex"
+path.s3tc="res://.godot/imported/lantern_wood_wooden_lantern_01_glass_diff.jpg-118ae8ce6f2cb528d67552fcb28a1a3c.s3tc.ctex"
+path.etc2="res://.godot/imported/lantern_wood_wooden_lantern_01_glass_diff.jpg-118ae8ce6f2cb528d67552fcb28a1a3c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7ba96bb804fe761f9653b68727930f65"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/props/lantern_wood_wooden_lantern_01_glass_diff.jpg"
-dest_files=["res://.godot/imported/lantern_wood_wooden_lantern_01_glass_diff.jpg-118ae8ce6f2cb528d67552fcb28a1a3c.ctex"]
+dest_files=["res://.godot/imported/lantern_wood_wooden_lantern_01_glass_diff.jpg-118ae8ce6f2cb528d67552fcb28a1a3c.s3tc.ctex", "res://.godot/imported/lantern_wood_wooden_lantern_01_glass_diff.jpg-118ae8ce6f2cb528d67552fcb28a1a3c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7742us2fyyyl"
-path="res://.godot/imported/blacksmith_wroughtiron_n.jpg-3b7866d6406bf2c3e46d15fcd23cefb2.ctex"
+path.s3tc="res://.godot/imported/blacksmith_wroughtiron_n.jpg-3b7866d6406bf2c3e46d15fcd23cefb2.s3tc.ctex"
+path.etc2="res://.godot/imported/blacksmith_wroughtiron_n.jpg-3b7866d6406bf2c3e46d15fcd23cefb2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "99ccb110b5b820bb277fbee9d7d6c16c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/buildings/blacksmith_wroughtiron_n.jpg"
-dest_files=["res://.godot/imported/blacksmith_wroughtiron_n.jpg-3b7866d6406bf2c3e46d15fcd23cefb2.ctex"]
+dest_files=["res://.godot/imported/blacksmith_wroughtiron_n.jpg-3b7866d6406bf2c3e46d15fcd23cefb2.s3tc.ctex", "res://.godot/imported/blacksmith_wroughtiron_n.jpg-3b7866d6406bf2c3e46d15fcd23cefb2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

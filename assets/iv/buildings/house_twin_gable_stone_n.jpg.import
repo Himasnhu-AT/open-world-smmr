@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bev1cnpsy1lu7"
-path="res://.godot/imported/house_twin_gable_stone_n.jpg-2dfc2c2d997a4bf0cee823712495517f.ctex"
+path.s3tc="res://.godot/imported/house_twin_gable_stone_n.jpg-2dfc2c2d997a4bf0cee823712495517f.s3tc.ctex"
+path.etc2="res://.godot/imported/house_twin_gable_stone_n.jpg-2dfc2c2d997a4bf0cee823712495517f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0bc4cb664e1371a1ae979262f7fb1109"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/buildings/house_twin_gable_stone_n.jpg"
-dest_files=["res://.godot/imported/house_twin_gable_stone_n.jpg-2dfc2c2d997a4bf0cee823712495517f.ctex"]
+dest_files=["res://.godot/imported/house_twin_gable_stone_n.jpg-2dfc2c2d997a4bf0cee823712495517f.s3tc.ctex", "res://.godot/imported/house_twin_gable_stone_n.jpg-2dfc2c2d997a4bf0cee823712495517f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

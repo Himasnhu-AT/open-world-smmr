@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2pahhiylm51q"
-path="res://.godot/imported/fence_rail_texture_20250901.png-643860d2fbf08c301c424e04582a94f1.ctex"
+path.s3tc="res://.godot/imported/fence_rail_texture_20250901.png-643860d2fbf08c301c424e04582a94f1.s3tc.ctex"
+path.etc2="res://.godot/imported/fence_rail_texture_20250901.png-643860d2fbf08c301c424e04582a94f1.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3b0e50ffecf912511c627e23ea5b48be"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/props/fence_rail_texture_20250901.png"
-dest_files=["res://.godot/imported/fence_rail_texture_20250901.png-643860d2fbf08c301c424e04582a94f1.ctex"]
+dest_files=["res://.godot/imported/fence_rail_texture_20250901.png-643860d2fbf08c301c424e04582a94f1.s3tc.ctex", "res://.godot/imported/fence_rail_texture_20250901.png-643860d2fbf08c301c424e04582a94f1.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=0

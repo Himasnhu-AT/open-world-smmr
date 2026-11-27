@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://epk2xku5rsyi"
-path="res://.godot/imported/barrel_wooden_barrels_01_barrel01_arm.jpg-5af88bb805767f7280459651906b0754.ctex"
+path.s3tc="res://.godot/imported/barrel_wooden_barrels_01_barrel01_arm.jpg-5af88bb805767f7280459651906b0754.s3tc.ctex"
+path.etc2="res://.godot/imported/barrel_wooden_barrels_01_barrel01_arm.jpg-5af88bb805767f7280459651906b0754.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "970082b1b383b3fad5277b0cbd818376"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/props/barrel_wooden_barrels_01_barrel01_arm.jpg"
-dest_files=["res://.godot/imported/barrel_wooden_barrels_01_barrel01_arm.jpg-5af88bb805767f7280459651906b0754.ctex"]
+dest_files=["res://.godot/imported/barrel_wooden_barrels_01_barrel01_arm.jpg-5af88bb805767f7280459651906b0754.s3tc.ctex", "res://.godot/imported/barrel_wooden_barrels_01_barrel01_arm.jpg-5af88bb805767f7280459651906b0754.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=0

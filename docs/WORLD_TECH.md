@@ -5,6 +5,40 @@ Look: grounded, realistic late-medieval Europe — half-timbered towns, walled c
 stone churches, dirt roads between farmland and pine/oak forests, mountains to the north, a lake/coast to the south.
 Inspired by the feel of big painterly open worlds (wide vistas, riding between settlements), not a recreation of any game.
 
+## 0. What changed for the 1700s (2026-11-23)
+
+The sections below are the original 1500s research notes; where they disagree with this section, this one is current.
+
+- **Era:** Anno 1743. The island has no mountains (rolling hills, uplands in the north, a southern bay).
+- **Field map** (`world/field.rgba8`, same grid as the heightmap): R = crop id × 20, G = coverage (soft edges),
+  B = row direction, A = per-field tint. The splat map's B channel now holds the signed distance to the nearest road
+  centre line (±8 m), which the terrain shader uses to draw the two wheel ruts and the grassy crown of a cart road.
+  The terrain, grass and crop shaders all sample these through `spatial_env_terrain_common.gdshaderinc`
+  (`WorldData.bind_maps`).
+- **Open fields:** furlongs of parallel strips instead of scattered rectangles; 12 land uses (ploughed, wheat, barley,
+  rye, oats, flax, rape, clover, turnips, stubble with sheaves, hay meadow, fenced pasture). `CropField` draws the
+  standing crop within 62 m; beyond that the terrain shader's per-strip colour carries the view.
+- **Forests:** candidates on a 6.5 m grid (one tree per ~45 m² in closed woodland), conifer and broadleaf stands chosen
+  by a slow noise plus altitude, an understory of ferns and bushes, wildflowers in the meadows, reeds in the shallows.
+  Forest starts 10 m beyond the farm belt and is full 170 m in. The road rule is enforced by a final filter over every
+  plant and a hard failure in the bake.
+- **Settlements:** baroque/brick terraces within one block of the square, mixed in the next ring, half-timbered beyond;
+  some blocks have no mid-block passage so terraces run unbroken; trees on unbuilt plots; street lanterns; a baroque
+  fountain in the city square. The city wall is a bastioned trace (7 points, guns on the bastions, round towers at
+  every angle) built from the same wall modules, walked in module-length steps so it closes. The wall is planned before
+  the roads are laid, so each road is led square through its gate: the kit's gateway arch, scaled 1.25, between two
+  towers. The centre of the city (the square and the blocks facing it) is paved wall to wall, the rest is trodden
+  earth, and a row of old houses lines the inside of the ring lane. Villages get a chapel
+  with a graveyard; 25 farmsteads (house, barn, cart, hives, poultry) stand along the roads; Schloss Lindenhof is a
+  country house with a gravel forecourt, home farm, clipped garden and an oak avenue.
+- **Harbour:** the nearest open water to each lakeside settlement gets a landing stage; the city gets a quay road
+  through a water gate, three stages, rowboats, three ships at anchor, guns and waterfront buildings.
+- **Animals:** baked positions (pens, greens, farmyards, woodland edge), spawned within 240 m, moved over the
+  heightmap by `AnimalManager`; `spatial_fauna_walk.gdshader` swings the legs and dips the neck using per-instance
+  uniforms, because the library animals have no skeleton.
+- **Budgets measured:** see README. Model textures are VRAM-compressed and size-limited; heavy library models are
+  decimated (targets in `assets/iv/ASSET_SOURCES.md`).
+
 ## 1. Landscape (how the terrain is made)
 
 **Offline bake (Node, `tools/worldgen/`)** → `world/` data files the game loads in milliseconds:

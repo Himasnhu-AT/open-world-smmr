@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctuejaubg47gd"
-path="res://.godot/imported/house_twin_gable_wood.jpg-216a199d46a8a8d7f704f903acedb868.ctex"
+path.s3tc="res://.godot/imported/house_twin_gable_wood.jpg-216a199d46a8a8d7f704f903acedb868.s3tc.ctex"
+path.etc2="res://.godot/imported/house_twin_gable_wood.jpg-216a199d46a8a8d7f704f903acedb868.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2d65bbbf282e3dd454fc9d63edba73df"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/buildings/house_twin_gable_wood.jpg"
-dest_files=["res://.godot/imported/house_twin_gable_wood.jpg-216a199d46a8a8d7f704f903acedb868.ctex"]
+dest_files=["res://.godot/imported/house_twin_gable_wood.jpg-216a199d46a8a8d7f704f903acedb868.s3tc.ctex", "res://.godot/imported/house_twin_gable_wood.jpg-216a199d46a8a8d7f704f903acedb868.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

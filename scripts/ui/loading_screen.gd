@@ -53,7 +53,7 @@ func _init() -> void:
 	box.add_theme_constant_override("separation", 14)
 	_root.add_child(box)
 	box.add_child(_label(title_font, 84, "IRONVALE", Color(0.93, 0.86, 0.68)))
-	box.add_child(_label(body_font, 26, "The Margraviate  ·  Anno Domini 1503", Color(0.8, 0.74, 0.6)))
+	box.add_child(_label(body_font, 26, "The Margraviate  ·  Anno Domini 1743", Color(0.8, 0.74, 0.6)))
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 40)
 	box.add_child(spacer)

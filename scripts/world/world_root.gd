@@ -3,7 +3,7 @@ class_name IronvaleWorld
 ## Builds the whole game at startup from the baked world data: sky, terrain, water, vegetation, grass,
 ## settlements, NPCs, horses, player, camera and HUD.
 
-@export var player_model: String = "res://assets/iv/characters/player_longswordsman.glb"
+@export var player_model: String = "res://assets/iv/characters/adventurer.glb"
 
 var world: WorldData
 var sky: SkyAndLight
@@ -12,9 +12,13 @@ var cam_rig: ThirdPersonAdventureCamera
 var hud: AdventureHUD
 var whud: WorldHUD
 var npcs: NpcManager
+var animals: AnimalManager
 
 
 var loading: LoadingScreen
+var game: GameState
+var audio: AudioManager
+var pause_menu: PauseMenu
 var free_cam: FreeCamera
 var _preloaded: Array = []
 
@@ -43,7 +47,7 @@ func _build() -> void:
 		paths[world.catalog[key].path] = true
 	for p in HumanAnims.CLIPS.values():
 		paths[p] = true
-	for k in NpcManager.FOLK + NpcManager.GUARDS + ["characters/nobleman"]:
+	for k in NpcManager.FOLK + NpcManager.GUARDS + NpcManager.NOBLES:
 		paths["res://assets/iv/%s.glb" % k] = true
 	paths[player_model] = true
 	var list := paths.keys()
@@ -108,6 +112,10 @@ func _build() -> void:
 	grass.name = "Grass"
 	add_child(grass)
 	grass.setup(world, player)
+	var crops := CropField.new()
+	crops.name = "Crops"
+	add_child(crops)
+	crops.setup(world, player)
 
 	await _step(0.7, "Building towns and city walls")
 	var towns := SettlementStreamer.new()
@@ -120,6 +128,10 @@ func _build() -> void:
 	add_child(npcs)
 	npcs.setup(world, player)
 	_build_horses(input)
+	animals = AnimalManager.new()
+	animals.name = "Animals"
+	add_child(animals)
+	animals.setup(world, player)
 	whud = WorldHUD.new()
 	whud.name = "WorldHUD"
 	add_child(whud)
@@ -131,11 +143,39 @@ func _build() -> void:
 	free_cam.setup(world, player, cam_rig)
 	free_cam.toggled.connect(func(on): whud.set_mode_hint(free_cam.status_text() if on else ""))
 
+	var lights := TownLights.new()
+	lights.name = "TownLights"
+	add_child(lights)
+	lights.setup(world, player, sky)
+
+	# the game layer: purse, tasks, errands, discovery, saving; then sound and the pause menu
+	game = GameState.new()
+	game.name = "Game"
+	add_child(game)
+	game.setup(world, player, sky, cam_rig)
+	whud.game = game
+	game.changed.connect(_on_game_changed)
+	game.notify.connect(whud.show_place)
+	audio = AudioManager.new()
+	audio.name = "Audio"
+	add_child(audio)
+	audio.setup(world, player, sky)
+	game.sfx.connect(audio.play_ui)
+	game.apply_settings()
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
+	pause_menu.setup(game)
+	# a saved game puts the player back where they left off (not when dev arguments place the camera or player)
+	_apply_dev_args()
+	if not _dev_placed:
+		game.load_game()
+
 	# 2. wait for the streamers to finish everything around the start
 	var start_ms := Time.get_ticks_msec()
 	var first := -1
 	while Time.get_ticks_msec() - start_ms < 45000:
-		var pending := towns.pending() + veg.pending() + npcs.pending()
+		var pending := towns.pending() + veg.pending() + npcs.pending() + animals.pending()
 		if first < 0:
 			first = maxi(pending, 1)
 		loading.set_progress(0.72 + 0.22 * (1.0 - float(pending) / first), "Lighting hearths in the villages  (%d left)" % pending)
@@ -149,10 +189,104 @@ func _build() -> void:
 	for i in range(30):
 		loading.set_progress(0.94 + 0.05 * i / 30.0, "Waiting for the morning mist to lift")
 		await get_tree().process_frame
-	hud.set_objective("Explore the Margraviate. Find a horse and ride to Hernsberg.")
-	player.process_mode = Node.PROCESS_MODE_INHERIT
+	if not free_cam.active:
+		player.process_mode = Node.PROCESS_MODE_INHERIT
+	game.begin()
+	pause_menu.enabled = true
+	if _dev_mount and has_node("Horses") and $Horses.get_child_count() > 0:
+		var nearest: Horse = null
+		for h: Node in $Horses.get_children():
+			var horse := h as Horse
+			if nearest == null or horse.global_position.distance_to(player.global_position) < nearest.global_position.distance_to(player.global_position):
+				nearest = horse
+		nearest.global_position = player.global_position + Vector3(0, 0.3, 0)
+		nearest.set("_yaw", float(cam_rig.get("_yaw")) + PI)
+		player.mount(nearest)
 	print("[Ironvale] world built in %d ms" % (Time.get_ticks_msec() - t0))
+	perf_text = "world built in %d ms" % (Time.get_ticks_msec() - t0)
+	_log_perf()
 	loading.finish()
+
+
+func _on_game_changed() -> void:
+	hud.set_objective(game.objective_text())
+	whud.refresh_purse()
+
+
+## Debug arguments after "--" on the command line, for looking at a spot without walking there:
+##   --tod=17.5                      freeze the clock at that hour
+##   --at=x,z,yaw_deg                start the player there
+##   --cam=x,h,z,tx,th,tz            free camera at (x, z), h metres above the ground, looking at (tx, tz) th above ground;
+##                                   repeat the argument for several views, N steps to the next one
+##   --tour=<cam>;<cam>;...          the same list in one argument
+##   --perflog=/abs/path.txt         append the 4-second performance line to a file
+##   --hud=0                         hide the HUD (clean screenshots)
+##   --mount                         bring the nearest horse to the player and start in the saddle
+const DEV_ARGS_FILE := "res://.summer/local/dev_args.txt"
+var _tour: Array = []
+var _tour_i: int = -1
+var _perf_path: String = ""
+var _dev_mount: bool = false
+## True when a dev argument put the player or camera somewhere (then the saved game is not loaded over it).
+var _dev_placed: bool = false
+
+
+func _apply_dev_args() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	# the same arguments, one per line, in a local file (not in git): for runs started from the editor
+	if FileAccess.file_exists(DEV_ARGS_FILE):
+		for line in FileAccess.get_file_as_string(DEV_ARGS_FILE).split("\n", false):
+			args.append(line.strip_edges())
+	for a: String in args:
+		var val := a.get_slice("=", 1)
+		if a.begins_with("--tod="):
+			sky.time_of_day = float(val)
+			sky.paused = true
+		elif a.begins_with("--at="):
+			_dev_placed = true
+			var v := val.split_floats(",")
+			if v.size() >= 2:
+				player.global_position = Vector3(v[0], world.height_at(v[0], v[1]) + 0.6, v[1])
+				if v.size() >= 3:
+					cam_rig.set("_yaw", deg_to_rad(v[2]))
+		elif a.begins_with("--cam="):
+			_dev_placed = true
+			_tour.append(val.split_floats(","))
+		elif a.begins_with("--tour="):
+			_dev_placed = true
+			for part in val.split(";", false):
+				_tour.append(part.split_floats(","))
+		elif a.begins_with("--perflog="):
+			_perf_path = val
+		elif a == "--mount":
+			_dev_mount = true
+			_dev_placed = true
+		elif a == "--nosave":
+			_dev_placed = true
+		elif a == "--bench":
+			bench_mode = true
+		elif a.begins_with("--fx="):
+			fx = val
+		elif a == "--hud=0":
+			hud.visible = false
+			whud.visible = false
+	if not _tour.is_empty():
+		_tour_next()
+
+
+func _tour_next() -> void:
+	_tour_i = (_tour_i + 1) % _tour.size()
+	var v: PackedFloat64Array = _tour[_tour_i]
+	if v.size() < 6:
+		return
+	free_cam.set_active(true)
+	var pos := Vector3(v[0], world.height_at(v[0], v[2]) + v[1], v[2])
+	free_cam.look_from(pos, Vector3(v[3], world.height_at(v[3], v[5]) + v[4], v[5]))
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not _tour.is_empty() and event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_N:
+		_tour_next()
 
 
 func _step(p: float, text: String) -> void:
@@ -179,6 +313,7 @@ var fx: String = "":
 				"shadow": sky.sun.shadow_enabled = on
 				"fsr": get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if on else Viewport.SCALING_3D_MODE_BILINEAR
 				"grass": get_node("Grass").visible = on
+				"crops": get_node("Crops").visible = on
 				"veg": get_node("Vegetation").visible = on
 				"towns": get_node("Settlements").visible = on
 				"npc": get_node("NPCs").visible = on
@@ -209,6 +344,17 @@ func _process(delta: float) -> void:
 			int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
 			str(player.global_position.snapped(Vector3.ONE)) if player else "-"])
 		print("[Ironvale] " + perf_text)
+		_log_perf()
+
+
+func _log_perf() -> void:
+	if _perf_path == "":
+		return
+	var f := FileAccess.open(_perf_path, FileAccess.READ_WRITE) if FileAccess.file_exists(_perf_path) else FileAccess.open(_perf_path, FileAccess.WRITE)
+	if f:
+		f.seek_end()
+		f.store_line(perf_text)
+		f.close()
 
 
 ## FSR2 upscaling renders 3D at 75% and reconstructs with temporal AA: cheaper and far less shimmering foliage.
@@ -250,6 +396,10 @@ func _build_player() -> void:
 	scs.position = Vector3(0, 1.0, 0)
 	sensor.add_child(scs)
 	player.add_child(sensor)
+	var look := Node3D.new()
+	look.name = "LookTarget"
+	look.position = Vector3(0, 1.6, 0)
+	player.add_child(look)
 	var y := world.height_at(ps.x, ps.z) + 0.6
 	player.position = Vector3(ps.x, y, ps.z)
 	add_child(player)

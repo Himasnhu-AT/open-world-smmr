@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://105yoxkmltpv"
-path="res://.godot/imported/villager_grounded_Image_1.jpg-f821becfb581ced0cd8e2b484224316d.ctex"
+path.s3tc="res://.godot/imported/villager_grounded_Image_1.jpg-f821becfb581ced0cd8e2b484224316d.s3tc.ctex"
+path.etc2="res://.godot/imported/villager_grounded_Image_1.jpg-f821becfb581ced0cd8e2b484224316d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c68c168062098b91720a088398cca85d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/iv/characters/villager_grounded_Image_1.jpg"
-dest_files=["res://.godot/imported/villager_grounded_Image_1.jpg-f821becfb581ced0cd8e2b484224316d.ctex"]
+dest_files=["res://.godot/imported/villager_grounded_Image_1.jpg-f821becfb581ced0cd8e2b484224316d.s3tc.ctex", "res://.godot/imported/villager_grounded_Image_1.jpg-f821becfb581ced0cd8e2b484224316d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=0

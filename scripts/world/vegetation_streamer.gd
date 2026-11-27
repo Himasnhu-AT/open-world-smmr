@@ -8,15 +8,19 @@ class_name VegetationStreamer
 
 const CELL := 128.0
 const NEAR_CELL := 32.0
-const NEAR_R := 48.0
-const IMPOSTOR := ["nature/pine", "nature/scots_pine", "nature/oak", "nature/oak_b", "nature/pine_small", "nature/birch_small"]
+const NEAR_R := 40.0
+const IMPOSTOR := ["nature/pine", "nature/scots_pine", "nature/spruce", "nature/oak", "nature/oak_b", "nature/pine_small", "nature/birch_small", "nature/bush", "nature/bush_b", "nature/fern", "nature/reeds", "nature/wildflowers"]
 const RANGES := {
-	"nature/pine": 950.0, "nature/scots_pine": 950.0, "nature/oak": 850.0, "nature/oak_b": 850.0,
-	"nature/pine_small": 700.0, "nature/birch_small": 750.0, "nature/rock_cluster": 520.0, "nature/boulder": 380.0,
+	"nature/pine": 1050.0, "nature/scots_pine": 1050.0, "nature/spruce": 1050.0, "nature/oak": 1000.0, "nature/oak_b": 1000.0, "nature/poplar": 1300.0,
+	"nature/pine_small": 800.0, "nature/birch_small": 850.0, "nature/rock_cluster": 520.0, "nature/boulder": 380.0,
+	"nature/bush": 340.0, "nature/bush_b": 400.0, "nature/fern": 110.0, "nature/reeds": 240.0, "nature/wildflowers": 100.0,
 }
 const COLLIDE := {
 	"nature/pine": 0.09, "nature/scots_pine": 0.08, "nature/oak": 0.07, "nature/oak_b": 0.07,
 	"nature/pine_small": 0.08, "nature/birch_small": 0.06, "nature/rock_cluster": 0.36, "nature/boulder": 0.38,
+	"nature/spruce": 0.07, "nature/poplar": 0.09,
+	# undergrowth is walked through, not round
+	"nature/bush": 0.0, "nature/bush_b": 0.0, "nature/fern": 0.0, "nature/reeds": 0.0, "nature/wildflowers": 0.0,
 }
 
 @export var builds_per_frame: int = 6
@@ -351,6 +355,8 @@ func _update_colliders() -> void:
 	var r2 := collider_radius * collider_radius
 	for t in _types:
 		var frac: float = COLLIDE.get(t.key, 0.08)
+		if frac <= 0.0:
+			continue
 		var c: Dictionary = t.cat
 		for cz in range(ccz - 1, ccz + 2):
 			for cx in range(ccx - 1, ccx + 2):
