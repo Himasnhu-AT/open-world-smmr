@@ -1,15 +1,14 @@
 extends Node3D
 class_name Villager
-## Lightweight townsperson: walks a settlement's waypoint graph (or a road), idles/talks at points of interest.
+## Lightweight townsperson: walks a settlement's waypoint graph (or a road), idles or chats at points of interest.
 ## No physics: ground height comes from the heightmap. Animation is advanced manually at a distance-based rate.
 
-enum State { IDLE, WALK, TALK }
+enum State { IDLE, WALK }
 
 var world: WorldData
 var manager: Node
 var ap: AnimationPlayer
 var role: String = "folk"
-var display_name: String = "Townsfolk"
 var nodes: Array = []
 var adj: Array = []
 var road: Array = []           # traveller mode: [[x,y,z], ...]
@@ -42,11 +41,10 @@ const IDLE_CLIPS := ["idle", "k_idle_upright", "k_idle_upright", "k_idle_glance"
 const TALK_CLIPS := ["talk", "k_talk", "k_talk_animated"]
 
 
-func init(p_world: WorldData, p_manager: Node, model: Node3D, model_path: String, p_role: String, p_name: String, seed_value: int) -> void:
+func init(p_world: WorldData, p_manager: Node, model: Node3D, model_path: String, p_role: String, seed_value: int) -> void:
 	world = p_world
 	manager = p_manager
 	role = p_role
-	display_name = p_name
 	_rng.seed = seed_value
 	speed = _rng.randf_range(1.05, 1.4)
 	add_child(model)
@@ -60,16 +58,6 @@ func init(p_world: WorldData, p_manager: Node, model: Node3D, model_path: String
 	if _skel:
 		_head = _skel.find_bone("Head")
 		_neck = _skel.find_bone("neck")
-	var area := AdventureInteractable.new()
-	area.display_name = display_name
-	area.prompt_text = "E  Talk to %s" % display_name
-	var cs := CollisionShape3D.new()
-	var sph := SphereShape3D.new()
-	sph.radius = 1.6
-	cs.shape = sph
-	cs.position = Vector3(0, 1.0, 0)
-	area.add_child(cs)
-	add_child(area)
 	timer = _rng.randf_range(0.5, 6.0)
 	_play(_idle_clip())
 
@@ -123,8 +111,6 @@ func _look_at_target(dist: float, delta: float) -> void:
 	var want := 0.0
 	if dist < LOOK_RANGE:
 		want = clampf((LOOK_RANGE - dist) / 2.0, 0.0, 1.0)
-		if state == State.TALK:
-			want = 1.0
 	_look = lerpf(_look, want, 1.0 - exp(-5.0 * delta))
 	if _look < 0.01:
 		return
@@ -162,12 +148,6 @@ func _behave(delta: float) -> void:
 			elif timer <= 0.0:
 				timer = _rng.randf_range(6.0, 14.0)
 				_yaw = home_yaw + _rng.randf_range(-0.6, 0.6)
-		State.TALK:
-			timer -= delta
-			if timer <= 0.0:
-				state = State.IDLE
-				timer = _rng.randf_range(2.0, 5.0)
-				_play(_idle_clip())
 		State.WALK:
 			_walk(delta)
 	rotation.y = lerp_angle(rotation.y, _yaw, 1.0 - exp(-6.0 * delta))
@@ -282,14 +262,3 @@ func _bfs(a: int, b: int) -> Array[Vector2]:
 		out.push_front(Vector2(nodes[k][0], nodes[k][1]) + jitter)
 		k = prev[k]
 	return out
-
-
-func on_interacted_by(by: Node) -> void:
-	if by is Node3D:
-		var d := (by as Node3D).global_position - global_position
-		_yaw = atan2(d.x, d.z)
-	state = State.TALK
-	timer = 4.5
-	_play("talk_angry" if role == "guard" else _talk_clip())
-	if manager and manager.has_method("speak"):
-		manager.speak(self)

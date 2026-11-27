@@ -1,11 +1,4 @@
 {
-  "template": {
-    "id": "template/3d-open-world-explore-tps",
-    "version": "1.0.2",
-    "repo": "https://github.com/SummerEngine/template-3d-open-world-explore-tps",
-    "commit": "d832fa0b5574d154ac85020ab8b7646174915b11",
-    "tree_digest": "5e3fd26e891820123ace7424f7f4cb91e996f34d3d2fa646cae838c2bca3e9ae"
-  },
   "toolkit_version": "4.8.0",
   "created_at": "2026-11-20T08:48:46.546Z"
 }

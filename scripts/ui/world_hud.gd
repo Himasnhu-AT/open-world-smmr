@@ -1,6 +1,6 @@
 extends CanvasLayer
 class_name WorldHUD
-## Compass with settlement markers, location banner, dialogue subtitles, clock, controls hint and an M map.
+## Compass with settlement markers, location banner, clock, controls hint and an M map.
 
 var world: WorldData
 var camera: ThirdPersonAdventureCamera
@@ -13,19 +13,12 @@ var _compass: Control
 var _banner: Label
 var _banner_sub: Label
 var _banner_t: float = 0.0
-var _line_panel: PanelContainer
-var _line_label: RichTextLabel
-var _line_t: float = 0.0
 var _clock: Label
 var _hint: Label
 var _map: Control
 var _map_marker: Control
 var _current_place: String = ""
 var _mode: Label
-var _purse: Label
-var _map_targets: Control
-## Set by the world root: the game layer that knows the purse and where the current tasks point.
-var game: GameState
 const INK := Color(0.93, 0.88, 0.76)
 const SHADOW := Color(0, 0, 0, 0.75)
 
@@ -59,40 +52,12 @@ func setup(p_world: WorldData, p_camera: ThirdPersonAdventureCamera, p_player: N
 	_banner.modulate.a = 0.0
 	_banner_sub.modulate.a = 0.0
 
-	_line_panel = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.05, 0.04, 0.72)
-	sb.border_color = Color(0.62, 0.5, 0.3, 0.8)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	sb.content_margin_left = 22; sb.content_margin_right = 22; sb.content_margin_top = 12; sb.content_margin_bottom = 12
-	_line_panel.add_theme_stylebox_override("panel", sb)
-	_line_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_line_panel.position = Vector2(-380, -210)
-	_line_panel.custom_minimum_size = Vector2(760, 0)
-	_line_panel.visible = false
-	_line_label = RichTextLabel.new()
-	_line_label.bbcode_enabled = true
-	_line_label.fit_content = true
-	_line_label.scroll_active = false
-	_line_label.add_theme_font_override("normal_font", _body_font)
-	_line_label.add_theme_font_override("bold_font", _title_font)
-	_line_label.add_theme_font_size_override("normal_font_size", 24)
-	_line_label.add_theme_font_size_override("bold_font_size", 20)
-	_line_label.add_theme_color_override("default_color", INK)
-	_line_panel.add_child(_line_label)
-	root.add_child(_line_panel)
-
 	_clock = _label(root, _title_font, 20, HORIZONTAL_ALIGNMENT_RIGHT)
 	_place(_clock, 1.0, 0.0, -260, 24, 230, 30)
 
-	_purse = _label(root, _title_font, 19, HORIZONTAL_ALIGNMENT_RIGHT)
-	_place(_purse, 1.0, 0.0, -320, 54, 290, 28)
-	_purse.add_theme_color_override("font_color", Color(0.95, 0.82, 0.5))
-
 	_hint = _label(root, _body_font, 19, HORIZONTAL_ALIGNMENT_LEFT)
 	_place(_hint, 0.0, 1.0, 26, -64, 1100, 40)
-	_hint.text = "WASD move  ·  Shift sprint  ·  Alt walk  ·  E interact / ride  ·  M map  ·  T pass time"
+	_hint.text = "WASD move  ·  Shift sprint  ·  Alt walk  ·  E ride  ·  M map  ·  T pass time"
 	_hint.modulate.a = 0.8
 
 	_mode = _label(root, _title_font, 17, HORIZONTAL_ALIGNMENT_CENTER)
@@ -190,21 +155,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_map.visible = not _map.visible
 
 
-func refresh_purse() -> void:
-	if game and _purse:
-		_purse.text = "%d thalers" % game.thalers
-
-
 func set_mode_hint(text: String) -> void:
 	_mode.text = text
 	_hint.visible = text == ""
-
-
-func say(speaker: String, line: String) -> void:
-	_line_label.text = "[b]%s[/b]\n%s" % [speaker.to_upper(), line]
-	_line_panel.visible = true
-	_line_panel.modulate.a = 1.0
-	_line_t = 6.0
 
 
 func show_place(title: String, subtitle: String) -> void:
@@ -222,11 +175,6 @@ func _process(delta: float) -> void:
 		var a := clampf(minf(5.0 - _banner_t, _banner_t) / 0.8, 0.0, 1.0)
 		_banner.modulate.a = a
 		_banner_sub.modulate.a = a * 0.9
-	if _line_t > 0.0:
-		_line_t -= delta
-		_line_panel.modulate.a = clampf(_line_t / 0.6, 0.0, 1.0)
-		if _line_t <= 0.0:
-			_line_panel.visible = false
 	if sky:
 		var hours := int(sky.time_of_day)
 		var mins := int((sky.time_of_day - hours) * 60.0)
@@ -239,27 +187,10 @@ func _process(delta: float) -> void:
 			var kinds := {"city": "Free Imperial City", "town": "Market Town", "village": "Village", "castle": "Seat of the Margrave"}
 			show_place(s.name, kinds.get(s.kind, ""))
 	if _map.visible:
-		if _map_targets == null:
-			_map_targets = Control.new()
-			_map_targets.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			(_map.get_node("Holder") as Control).add_child(_map_targets)
-			_map_targets.draw.connect(_draw_map_targets)
-		_map_targets.queue_redraw()
 		var holder := _map.get_node("Holder") as Control
 		_map_marker.position = _map_uv(Vector2(player.global_position.x, player.global_position.z)) * holder.size
 		_map_marker.rotation = PI - (camera.rotation.y if camera else 0.0)
 		_map_marker.queue_redraw()
-
-
-func _draw_map_targets() -> void:
-	if game == null:
-		return
-	var holder := _map.get_node("Holder") as Control
-	for t in game.targets():
-		var p := _map_uv(t.pos) * holder.size
-		var col := Color(1.0, 0.82, 0.3) if t.main else Color(0.55, 0.75, 1.0)
-		_map_targets.draw_arc(p, 16.0, 0.0, TAU, 32, col, 3.0)
-		_map_targets.draw_arc(p, 22.0, 0.0, TAU, 32, Color(0, 0, 0, 0.6), 1.5)
 
 
 func _draw_compass() -> void:
@@ -301,13 +232,4 @@ func _draw_compass() -> void:
 		if free and used.size() < 3:
 			used.append(x)
 			_compass.draw_string(_body_font, Vector2(x - 80, 64), "%s  %dm" % [marks_list[i][2], int(marks_list[i][0])], HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(INK, 0.85))
-	# task and errand markers: a filled diamond above the bar, with the distance
-	if game:
-		for t in game.targets():
-			var to_t: Vector2 = (t.pos as Vector2) - Vector2(pp.x, pp.z)
-			var d_t := wrapf(atan2(to_t.x, -to_t.y) - heading, -PI, PI)
-			var x_t := w * 0.5 + clampf(d_t / (fov * 0.5), -1.0, 1.0) * w * 0.5
-			var col := Color(1.0, 0.82, 0.3) if t.main else Color(0.7, 0.85, 1.0)
-			_compass.draw_colored_polygon(PackedVector2Array([Vector2(x_t, 0), Vector2(x_t + 7, 8), Vector2(x_t, 16), Vector2(x_t - 7, 8)]), col)
-			_compass.draw_string(_body_font, Vector2(x_t - 60, -4), "%dm" % int(to_t.length()), HORIZONTAL_ALIGNMENT_CENTER, 120, 13, col)
 	_compass.draw_line(Vector2(w * 0.5, 8), Vector2(w * 0.5, 38), Color(0.9, 0.3, 0.2), 2.0)

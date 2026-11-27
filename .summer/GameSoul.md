@@ -14,6 +14,7 @@ cart roads planted as avenues, open fields ploughed in long strips (wheat, barle
 turnips), fenced pastures with cattle and sheep, dense spruce and oak forest with deer. Realistic style; the in-game
 map is drawn as a period survey.
 
-**Core loop (v1):** explore → discover settlements → talk to townsfolk → find and ride horses → travel scenic roads.
+**Core loop (v1):** explore → discover settlements → find and ride horses → travel scenic roads. Pure open world:
+no quests, missions or dialogue (removed by the user's request on 2026-11-27); townsfolk are ambient life.
 
 **Must stay performant:** see docs/WORLD_TECH.md budgets.

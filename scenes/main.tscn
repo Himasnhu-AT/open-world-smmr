@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" uid="uid://d4m37low7kfw3" path="res://assets/third_person_adventure/environment/wasteland_props/wasteland_worn_tire.glb" id="14_2cjbq"]
 [ext_resource type="PackedScene" uid="uid://q5huwyn6aasx" path="res://assets/third_person_adventure/environment/wasteland_props/wasteland_pebble_large.glb" id="15_chjal"]
 [ext_resource type="PackedScene" uid="uid://bhairydu77rap" path="res://assets/third_person_adventure/environment/wasteland_props/wasteland_pebble_small.glb" id="16_cjqg0"]
-[ext_resource type="Script" uid="uid://d06ifnywidyh2" path="res://scripts/adventure_collectible.gd" id="18_txyw0"]
 [ext_resource type="Script" uid="uid://6uylu3ebqxow" path="res://scripts/third_person_controller.gd" id="19_vc5cj"]
 [ext_resource type="Script" uid="uid://dh0hmy5mxt8sn" path="res://scripts/adventure_model_material_applier.gd" id="20_nvyfr"]
 [ext_resource type="Material" path="res://assets/third_person_adventure/characters/player_robot/materials/player_robot_material.tres" id="21_ty1g6"]
@@ -20,9 +19,6 @@
 [ext_resource type="Script" uid="uid://dkf0mwggmjjn3" path="res://scripts/humanoid_locomotion_animator.gd" id="23_bjg73"]
 [ext_resource type="Script" uid="uid://cm6eaw3ubcby3" path="res://scripts/third_person_camera.gd" id="24_bu4jf"]
 [ext_resource type="Script" uid="uid://c8skekvg7yu14" path="res://scripts/adventure_patrol_npc.gd" id="25_o7ddy"]
-[ext_resource type="Script" uid="uid://lp7nscnar5io" path="res://scripts/adventure_interactable.gd" id="26_0loja"]
-[ext_resource type="Script" uid="uid://dm1dkxeppqx7u" path="res://scripts/adventure_inventory.gd" id="27_ids8r"]
-[ext_resource type="Script" uid="uid://cvayfruyd2iwp" path="res://scripts/adventure_quest_state.gd" id="28_dnhof"]
 [ext_resource type="Script" uid="uid://byxxxiljaudrd" path="res://scripts/adventure_hud.gd" id="29_1v6qk"]
 
 [sub_resource type="PhysicalSkyMaterial" id="PhysicalSkyMaterial_augu2"]
@@ -49,19 +45,6 @@ fog_enabled = true
 fog_light_color = Color(0.82, 0.9, 0.98, 1)
 fog_density = 0.0045
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_152kg"]
-albedo_color = Color(0.2, 0.8, 0.95, 1)
-emission_enabled = true
-emission = Color(0.18, 0.65, 0.9, 1)
-emission_energy_multiplier = 0.9
-
-[sub_resource type="SphereMesh" id="SphereMesh_r4e17"]
-radius = 0.35
-height = 0.7
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_y57op"]
-radius = 0.6
-
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mlv25"]
 radius = 0.35
 height = 1.8
@@ -72,9 +55,6 @@ radius = 2.0
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gdvew"]
 radius = 0.4
 height = 1.8
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_kjtvk"]
-radius = 2.4
 
 [node name="World" type="Node3D" unique_id=1128466166]
 
@@ -187,19 +167,6 @@ transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, -3.8, 4, 11.4)
 [node name="WastelandDryGrass" type="Node3D" parent="Level/EnvironmentProps" unique_id=1934840365 groups=["snap_to_adventure_terrain"]]
 transform = Transform3D(8, 0, 0, 0, 8, 0, 0, 0, 8, -6.8, 4, 10.6)
 
-[node name="Collectibles" type="Node3D" parent="Level" unique_id=2040251259]
-
-[node name="Relic" type="Area3D" parent="Level/Collectibles" unique_id=1784266235 groups=["snap_to_adventure_terrain"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.775118, 4, 13.889988)
-script = ExtResource("18_txyw0")
-
-[node name="RelicMesh" type="MeshInstance3D" parent="Level/Collectibles/Relic" unique_id=593799479]
-material_override = SubResource("StandardMaterial3D_152kg")
-mesh = SubResource("SphereMesh_r4e17")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Collectibles/Relic" unique_id=1896221808]
-shape = SubResource("SphereShape3D_y57op")
-
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1758695199 groups=["snap_to_adventure_terrain"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 6.578377)
 script = ExtResource("19_vc5cj")
@@ -284,12 +251,6 @@ walk_fbx = "res://assets/third_person_adventure/characters/player_robot/player_r
 run_fbx = "res://assets/third_person_adventure/characters/player_robot/player_robot_run.fbx"
 long_idle_fbx = "res://assets/third_person_adventure/characters/player_robot/player_robot_long_idle.fbx"
 
-[node name="QuestGiverArea" type="Area3D" parent="NPCs/ScoutRobotNPC" unique_id=9638881]
-script = ExtResource("26_0loja")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NPCs/ScoutRobotNPC/QuestGiverArea" unique_id=1041214704]
-shape = SubResource("SphereShape3D_kjtvk")
-
 [node name="PatrolPoints" type="Node3D" parent="." unique_id=2047061353]
 
 [node name="ScoutRobotPatrol" type="Node3D" parent="PatrolPoints" unique_id=1777820644]
@@ -303,16 +264,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 4, -2)
 [node name="PatrolC" type="Marker3D" parent="PatrolPoints/ScoutRobotPatrol" unique_id=165573906 groups=["snap_to_adventure_terrain"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4, 6)
 
-[node name="Inventory" type="Node" parent="." unique_id=317104746]
-script = ExtResource("27_ids8r")
-
-[node name="QuestState" type="Node" parent="." unique_id=459996433]
-script = ExtResource("28_dnhof")
-hud_path = NodePath("../HUD")
-npc_interactable_path = NodePath("../NPCs/ScoutRobotNPC/QuestGiverArea")
-collectible_path = NodePath("../Level/Collectibles/Relic")
-inventory_path = NodePath("../Inventory")
-
 [node name="HUD" type="CanvasLayer" parent="." unique_id=914822911]
 script = ExtResource("29_1v6qk")
 
@@ -323,12 +274,3 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="ObjectiveLabel" type="Label" parent="HUD/Root" unique_id=1741690779]
-layout_mode = 0
-anchor_right = 0.55
-offset_left = 20.0
-offset_top = 18.0
-offset_right = 520.0
-offset_bottom = 58.0
-text = "Talk to the scout."

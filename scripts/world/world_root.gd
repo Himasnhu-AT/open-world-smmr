@@ -79,9 +79,6 @@ func _build() -> void:
 	var input := AdventureInputReader.new()
 	input.name = "InputReader"
 	add_child(input)
-	var inv := AdventureInventory.new()
-	inv.name = "Inventory"
-	add_child(inv)
 	hud = AdventureHUD.new()
 	hud.name = "HUD"
 	add_child(hud)
@@ -136,7 +133,6 @@ func _build() -> void:
 	whud.name = "WorldHUD"
 	add_child(whud)
 	whud.setup(world, cam_rig, player, sky)
-	npcs.said.connect(whud.say)
 	free_cam = FreeCamera.new()
 	free_cam.name = "FreeCamera"
 	add_child(free_cam)
@@ -148,19 +144,16 @@ func _build() -> void:
 	add_child(lights)
 	lights.setup(world, player, sky)
 
-	# the game layer: purse, tasks, errands, discovery, saving; then sound and the pause menu
+	# the persistence layer: discovered places, saving, settings; then sound and the pause menu
 	game = GameState.new()
 	game.name = "Game"
 	add_child(game)
 	game.setup(world, player, sky, cam_rig)
-	whud.game = game
-	game.changed.connect(_on_game_changed)
 	game.notify.connect(whud.show_place)
 	audio = AudioManager.new()
 	audio.name = "Audio"
 	add_child(audio)
 	audio.setup(world, player, sky)
-	game.sfx.connect(audio.play_ui)
 	game.apply_settings()
 	pause_menu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
@@ -206,11 +199,6 @@ func _build() -> void:
 	perf_text = "world built in %d ms" % (Time.get_ticks_msec() - t0)
 	_log_perf()
 	loading.finish()
-
-
-func _on_game_changed() -> void:
-	hud.set_objective(game.objective_text())
-	whud.refresh_purse()
 
 
 ## Debug arguments after "--" on the command line, for looking at a spot without walking there:

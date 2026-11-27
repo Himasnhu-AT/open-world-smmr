@@ -1,6 +1,6 @@
 extends CanvasLayer
 class_name PauseMenu
-## Esc opens it and pauses the world. Resume, Journal (task, errands, places, log), Save, Settings
+## Esc opens it and pauses the world. Resume, Places (settlements found so far), Save, Settings
 ## (mouse, volume, render scale, shadows, fullscreen), New Game, Quit.
 
 const INK := Color(0.93, 0.88, 0.76)
@@ -10,7 +10,7 @@ var game: GameState
 var enabled: bool = false
 var _root: Control
 var _pages: Dictionary = {}
-var _journal_text: RichTextLabel
+var _places_text: RichTextLabel
 var _status: Label
 var _title_font: Font
 var _body_font: Font
@@ -57,7 +57,7 @@ func setup(p_game: GameState) -> void:
 	_status = _label("", _body_font, 19, GOLD)
 	column.add_child(_status)
 	_pages["main"] = _build_main()
-	_pages["journal"] = _build_journal()
+	_pages["places"] = _build_places()
 	_pages["settings"] = _build_settings()
 	for key in _pages:
 		var page: Control = _pages[key]
@@ -107,7 +107,7 @@ func _build_main() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	v.add_child(_button("Resume", close))
-	v.add_child(_button("Journal", func(): _show("journal")))
+	v.add_child(_button("Places", func(): _show("places")))
 	v.add_child(_button("Save Game", func(): _status.text = "Game saved." if game.save_game() else "Could not save."))
 	v.add_child(_button("Settings", func(): _show("settings")))
 	v.add_child(_button("New Game", _new_game))
@@ -115,18 +115,18 @@ func _build_main() -> Control:
 	return v
 
 
-func _build_journal() -> Control:
+func _build_places() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
-	_journal_text = RichTextLabel.new()
-	_journal_text.bbcode_enabled = true
-	_journal_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_journal_text.add_theme_font_override("normal_font", _body_font)
-	_journal_text.add_theme_font_override("bold_font", _title_font)
-	_journal_text.add_theme_font_size_override("normal_font_size", 20)
-	_journal_text.add_theme_font_size_override("bold_font_size", 19)
-	_journal_text.add_theme_color_override("default_color", INK)
-	v.add_child(_journal_text)
+	_places_text = RichTextLabel.new()
+	_places_text.bbcode_enabled = true
+	_places_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_places_text.add_theme_font_override("normal_font", _body_font)
+	_places_text.add_theme_font_override("bold_font", _title_font)
+	_places_text.add_theme_font_size_override("normal_font_size", 20)
+	_places_text.add_theme_font_size_override("bold_font_size", 19)
+	_places_text.add_theme_color_override("default_color", INK)
+	v.add_child(_places_text)
 	v.add_child(_button("Back", func(): _show("main")))
 	return v
 
@@ -186,22 +186,19 @@ func _show(page_name: String) -> void:
 	for key in _pages:
 		(_pages[key] as Control).visible = key == page_name
 	_status.text = ""
-	if page_name == "journal":
-		_refresh_journal()
+	if page_name == "places":
+		_refresh_places()
 
 
-func _refresh_journal() -> void:
-	var t := "[b]PURSE[/b]\n%d thalers\n\n[b]TASK[/b]\n%s\n\n" % [game.thalers, game.objective_text()]
-	t += "[b]PLACES KNOWN[/b]  (%d of %d)\n" % [game.discovered.size(), game.world.data.settlements.size()]
-	var names := []
+func _refresh_places() -> void:
+	var total: int = game.world.data.settlements.size()
+	var t := "[b]PLACES KNOWN[/b]  (%d of %d)\n" % [game.discovered.size(), total]
 	for s in game.world.data.settlements:
 		if game.discovered.has(s.id):
-			names.append(str(s.name))
-	t += (", ".join(names) if not names.is_empty() else "None yet") + "\n\n[b]LOG[/b]\n"
-	var lines: Array = game.journal.duplicate()
-	lines.reverse()
-	t += "\n".join(lines.slice(0, 14)) if not lines.is_empty() else "Nothing yet."
-	_journal_text.text = t
+			t += "%s  ·  %s\n" % [s.name, GameState.KIND_NAMES.get(s.kind, "")]
+	if game.discovered.is_empty():
+		t += "None yet. Ride out and find the towns and villages of the Margraviate."
+	_places_text.text = t
 
 
 func _input(event: InputEvent) -> void:

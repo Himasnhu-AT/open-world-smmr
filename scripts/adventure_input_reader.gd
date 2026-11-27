@@ -61,10 +61,6 @@ func is_interact_just_pressed() -> bool:
 	return Input.is_action_just_pressed(&"interact")
 
 
-func is_inventory_just_pressed() -> bool:
-	return Input.is_action_just_pressed(&"inventory")
-
-
 static func ensure_default_actions() -> void:
 	for action_name in _required_actions():
 		if not InputMap.has_action(action_name):
@@ -82,7 +78,6 @@ static func _required_actions() -> Array[StringName]:
 		&"jump",
 		&"sprint",
 		&"interact",
-		&"inventory",
 		&"camera_left",
 		&"camera_right",
 		&"camera_up",
@@ -107,8 +102,6 @@ static func _add_default_event(action_name: StringName) -> void:
 			_add_key_event(action_name, KEY_SHIFT)
 		&"interact":
 			_add_key_event(action_name, KEY_E)
-		&"inventory":
-			_add_key_event(action_name, KEY_I)
 		&"camera_left":
 			_add_joy_axis_event(action_name, JOY_AXIS_RIGHT_X, -1.0)
 		&"camera_right":

@@ -13,9 +13,9 @@ deer, rutted cart roads planted as avenues, townsfolk, field hands, travellers, 
 | Move (jog) | W A S D |
 | Sprint / gallop | Shift |
 | Walk | Alt |
-| Interact · talk · mount / dismount | E |
+| Mount / dismount | E |
 | Map | M |
-| Pause menu: journal, save, settings | Esc |
+| Pause menu: places, save, settings | Esc |
 | Pass time (hold) | T |
 | Free camera on / drop player here | F |
 | Free camera: fly · down/up · fast · slow · speed | WASD · Q/E · Shift · Alt · mouse wheel |
@@ -23,12 +23,11 @@ deer, rutted cart roads planted as avenues, townsfolk, field hands, travellers, 
 | Release / recapture mouse | Esc / click |
 
 ## The game
-- **Tasks:** a short chain starts you off (reach Hernsberg, find work, carry a letter to Ostbruck and the reply to
-  Velmark, then survey every settlement). Townsfolk also hand out courier errands. The task panel, a gold diamond on the
-  compass and a ring on the map point at where to go.
-- **Thalers and discovery:** every settlement you first enter pays a few thalers; tasks and errands pay more.
-- **Journal:** in the pause menu: purse, current task, places known, a log.
-- **Saving:** automatic (every 2 minutes, on discoveries and task steps, and on quit) to `user://ironvale_save.json`;
+- **Free roam:** no tasks, quests or dialogue: ride and walk wherever you like. The compass names the settlements
+  ahead and M opens the survey map.
+- **Discovery:** entering a settlement for the first time shows its name; the pause menu's Places page lists every
+  settlement you have found.
+- **Saving:** automatic (every 2 minutes, on discoveries, and on quit) to `user://ironvale_save.json`;
   the game resumes there on start. New Game in the pause menu starts over.
 - **Sound:** ambience that follows place and time of day, footsteps, hooves, a quiet music playlist.
 - **Night:** stars and moonlight; street lanterns light up in the towns after dusk.
@@ -80,8 +79,8 @@ See `docs/WORLD_TECH.md` for the research and design. In short:
   1.2x, 0.94x and 1.15x). A model keeps its own size in every clip: clip scale tracks and
   limb position tracks are dropped, hip travel is converted to the model's size, and each clip is stood on the ground. Standing idle and the riding seat are posed per skeleton from
   limb directions instead of clips. `tools/dev/anim_check.tscn` lines the models up playing any clip beside the rig
-  it was made on. They wander waypoint graphs, talk when you press E (lines are of the 1740s:
-  turnpikes, recruiting sergeants, potatoes, coffee on the quay); field hands walk the balks; road travellers and
+  it was made on. They wander waypoint graphs and stop to idle or chat among themselves (ambient
+  life only: they turn their heads as you pass but have no dialogue); field hands walk the balks; road travellers and
   gate sentries.
 - Horses (`scripts/horse/`): walk / trot / gallop with speed-dependent turning; camera pulls back at speed.
 

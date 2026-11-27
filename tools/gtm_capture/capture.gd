@@ -25,7 +25,7 @@ var _cine_gen := 0
 var _aborted := false
 var _iron := true
 var _shot := ""
-var _talked: Array = []
+var _visited: Array = []
 
 
 ## Movie Maker writes a frame per main-loop iteration even when macOS skipped drawing a covered window;
@@ -91,7 +91,6 @@ func _run() -> void:
 			_aborted = true
 			_finish()
 			return
-		W.npcs.said.connect(func(sp: String, line: String) -> void: _mark("said: %s: %s" % [sp, line]))
 		W.game.notify.connect(func(t: String, s: String) -> void: _mark("banner: %s | %s" % [t, s]))
 	else:
 		await _frames(int(plan.get("boot_frames", 180)))
@@ -405,7 +404,7 @@ func _goto_npc(op: Dictionary) -> void:
 	var best: Node3D = null
 	var bd := INF
 	for v: Node in W.npcs.get_children():
-		if not v.has_method("on_interacted_by") or not (v as Node3D).visible or _talked.has(v):
+		if not v is Villager or not (v as Node3D).visible or _visited.has(v):
 			continue
 		if op.has("role") and String(v.get("role")) != String(op.role):
 			continue
@@ -416,8 +415,8 @@ func _goto_npc(op: Dictionary) -> void:
 	if best == null:
 		print("GTM no npc found")
 		return
-	_talked.append(best)
-	_mark("npc: %s (%s) %.1f m away" % [best.get("display_name"), best.get("role"), bd])
+	_visited.append(best)
+	_mark("npc: %s %.1f m away" % [best.get("role"), bd])
 	await _walk_to(best, float(op.get("stop", 2.0)), String(op.get("gait", "jog")), float(op.get("max_s", 25.0)))
 	await _frames(int(float(op.get("pause", 0.6)) * 60.0))
 
@@ -658,11 +657,10 @@ func _tmpl_move(op: Dictionary) -> void:
 
 func _info() -> void:
 	var vp := root
-	print("GTM INFO size=%s scale=%.2f fps=%d draws=%d prims=%dk vram=%dMB tod=%.2f player=%s stage=%s thalers=%s" % [
+	print("GTM INFO size=%s scale=%.2f fps=%d draws=%d prims=%dk vram=%dMB tod=%.2f player=%s" % [
 		vp.size, vp.scaling_3d_scale, Engine.get_frames_per_second(),
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0),
 		int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
 		W.sky.time_of_day if _iron else -1.0,
-		str(W.player.global_position.snapped(Vector3.ONE)) if _iron else "-",
-		str(W.game.stage) if _iron else "-", str(W.game.thalers) if _iron else "-"])
+		str(W.player.global_position.snapped(Vector3.ONE)) if _iron else "-"])

@@ -2,8 +2,6 @@ extends Node3D
 class_name NpcManager
 ## Spawns villagers in settlements near the player, gate guards, and road travellers; ticks them with LOD.
 
-signal said(speaker: String, line: String)
-
 const FOLK := [
 	"characters/peasant_male", "characters/peasant_female", "characters/peasant", "characters/peasant_woman",
 	"characters/townsfolk", "characters/townswoman", "characters/villager_male", "characters/villager_female",
@@ -16,48 +14,6 @@ const NOBLES := ["characters/noblewoman", "characters/captain"]
 const COUNTS := {"city": 34, "town": 16, "village": 9, "castle": 3, "estate": 6}
 const WORKER_SPAWN_R := 260.0
 const WORKER_DESPAWN_R := 340.0
-const LINES := {
-	"folk": [
-		"Fine weather for the harvest, God willing. The rye stands taller than a man this year.",
-		"Mind the ruts on the Velmark road, stranger. The post-coach lost a wheel there on Tuesday.",
-		"They say the Margrave means to raise the gate toll again, to pay for his new orangery.",
-		"The miller waters his flour, I swear it on my mother.",
-		"The recruiting sergeant was at the inn last night, buying beer for any lad with two legs.",
-		"My cousin is bound apprentice to a clockmaker in the city. Seven years, and not a penny of wage.",
-		"Have you tried these earth-apples the steward makes us plant? Potatoes. Fit for pigs, I say.",
-		"Market day is Thursday. Bring coin, not promises.",
-		"A ship came in at Hernsberg with coffee and tobacco. The whole quay smells of it.",
-		"They are planting poplars all along the high road. To shade the Margrave's carriage, no doubt.",
-		"If you ride east, the Ostbruck turnpike is cheaper before noon.",
-		"Rain by Sunday, my knee says. My knee is never wrong.",
-		"The schoolmaster reads us the gazette on Sundays. War in Silesia again, he says.",
-		"Flax is in flower beyond the village. Blue as the sky, and it will be linen by winter.",
-	],
-	"noble": [
-		"A traveller? What news from Vienna, or from Paris?",
-		"One simply cannot find a decent wigmaker east of the river.",
-		"My gardener insists on the English manner. I say a garden wants straight lines.",
-		"The shooting is good in the eastern woods. Poachers go to the galleys.",
-	],
-	"smith": [
-		"Horseshoes, hinges, a fowling piece if you've the silver. What'll it be?",
-		"Good Styrian iron, this. None of your bog-ore rubbish.",
-	],
-	"guard": [
-		"Move along. The gate closes at the evening gun.",
-		"Toll is two kreuzer for a rider, one for a walker. Carriages pay six.",
-		"Papers. No? Then keep moving, and keep out of trouble.",
-		"No brawling in Hernsberg, understood?",
-	],
-	"farmer": [
-		"Strip by strip, as my father ploughed it and his before him.",
-		"The steward wants turnips sown where the fallow was. New ideas from England.",
-		"We cut the wheat next week if the weather holds. Every hand in the village.",
-		"Clover for the cattle, flax for the loom, rye for the bread. Nothing wasted.",
-	],
-}
-const NAMES := {"folk": ["Townsfolk", "Villager", "Cottager", "Weaver", "Carter", "Journeyman", "Goodwife"], "noble": ["Gentlewoman", "Gentleman"], "smith": ["Blacksmith"], "guard": ["Officer of the Watch", "Gate Sentry"], "farmer": ["Field Hand", "Reaper", "Ploughman"]}
-
 @export var spawn_radius: float = 430.0
 @export var despawn_radius: float = 580.0
 @export var traveller_count: int = 8
@@ -135,8 +91,7 @@ func _make(model_key: String, role: String, seed_value: int) -> Villager:
 	if ps == null:
 		return null
 	var v := Villager.new()
-	var names: Array = NAMES[role]
-	v.init(_world, self, ps.instantiate() as Node3D, "res://assets/iv/%s.glb" % model_key, role, names[seed_value % names.size()], seed_value)
+	v.init(_world, self, ps.instantiate() as Node3D, "res://assets/iv/%s.glb" % model_key, role, seed_value)
 	v.look_target = _player.get_node_or_null("LookTarget") as Node3D
 	add_child(v)
 	return v
@@ -215,7 +170,6 @@ func _manage_travellers(pp: Vector3) -> void:
 		var v := _make(FOLK[_rng.randi() % FOLK.size()], "folk", _rng.randi())
 		if v == null:
 			return
-		v.display_name = "Traveller"
 		var off := 1.2 if _rng.randf() < 0.5 else -1.2
 		var shifted := []
 		for q in pts:
@@ -256,14 +210,3 @@ func _manage_workers(pp: Vector3) -> void:
 		_workers[i] = v
 		return   # one per pass keeps the spawn cost off a single frame
 
-
-func speak(v: Villager) -> void:
-	# a task or an errand takes precedence over small talk
-	var game := GameState.instance
-	if game:
-		var line := game.on_talk(_world.settlement_near(v.global_position, 30.0))
-		if line != "":
-			said.emit(v.display_name, line)
-			return
-	var lines: Array = LINES.get(v.role, LINES.folk)
-	said.emit(v.display_name, lines[_rng.randi() % lines.size()])

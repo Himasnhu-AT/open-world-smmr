@@ -54,18 +54,6 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if input_reader != null and input_reader.is_inventory_just_pressed() and hud != null:
-		hud.toggle_inventory()
-
-	if hud != null and hud.is_inventory_open():
-		hud.clear_interaction_prompt()
-		_apply_gravity_only(delta)
-		velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
-		velocity.z = move_toward(velocity.z, 0.0, ground_friction * delta)
-		move_and_slide()
-		_update_animation(false, delta)
-		return
-
 	_update_interaction_prompt()
 
 	if input_reader != null and input_reader.is_interact_just_pressed():

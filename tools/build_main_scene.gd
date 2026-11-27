@@ -49,8 +49,6 @@ func _build() -> int:
 	_add_camera(world)
 	_add_npc(world, player_robot_scene, player_robot_material)
 	_add_patrol_points(world)
-	_add_inventory(world)
-	_add_quest_state(world)
 	_add_hud(world)
 
 	_assign_owner(world, world)
@@ -159,11 +157,6 @@ func _add_level(world: Node3D) -> void:
 	level.add_child(environment_props)
 	_add_starter_homestead_props(environment_props)
 
-	var collectibles := Node3D.new()
-	collectibles.name = "Collectibles"
-	level.add_child(collectibles)
-	_add_collectible(collectibles)
-
 
 func _add_terrain_features(terrain_root: Node3D) -> void:
 	var features := Node3D.new()
@@ -258,41 +251,6 @@ func _add_rock(parent: Node3D, node_name: String, pos: Vector3, scale_value: Vec
 	mesh_instance.material_override = mat
 	mesh_instance.add_to_group("snap_to_adventure_terrain", true)
 	parent.add_child(mesh_instance)
-
-
-func _add_collectible(parent: Node3D) -> void:
-	var relic := Area3D.new()
-	relic.name = "Relic"
-	relic.position = Vector3(-12.0, 4.0, -14.0)
-	relic.set_script(load("res://scripts/adventure_collectible.gd"))
-	relic.set("collectible_id", &"forest_relic")
-	relic.set("display_name", "Forest Relic")
-	relic.set("description", "A cool blue relic from the old forest path.")
-	relic.set("prompt_action", "Pick up")
-	relic.set("auto_collect_on_touch", false)
-	relic.add_to_group("snap_to_adventure_terrain", true)
-	parent.add_child(relic)
-
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.name = "RelicMesh"
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.35
-	mesh.height = 0.7
-	mesh_instance.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.2, 0.8, 0.95)
-	mat.emission_enabled = true
-	mat.emission = Color(0.18, 0.65, 0.9)
-	mat.emission_energy_multiplier = 0.9
-	mesh_instance.material_override = mat
-	relic.add_child(mesh_instance)
-
-	var collision := CollisionShape3D.new()
-	collision.name = "CollisionShape3D"
-	var shape := SphereShape3D.new()
-	shape.radius = 0.6
-	collision.shape = shape
-	relic.add_child(collision)
 
 
 func _add_player(world: Node3D, player_robot_scene: PackedScene, player_robot_material: Material) -> void:
@@ -490,20 +448,6 @@ func _add_npc(world: Node3D, npc_robot_scene: PackedScene, npc_robot_material: M
 	_add_npc_robot_visual(npc, npc_robot_scene, npc_robot_material)
 	_add_npc_robot_animator(npc)
 
-	var quest_area := Area3D.new()
-	quest_area.name = "QuestGiverArea"
-	quest_area.set_script(load("res://scripts/adventure_interactable.gd"))
-	quest_area.set("display_name", "Scout")
-	quest_area.set("prompt_action", "Talk")
-	npc.add_child(quest_area)
-
-	var quest_collision := CollisionShape3D.new()
-	quest_collision.name = "CollisionShape3D"
-	var quest_shape := SphereShape3D.new()
-	quest_shape.radius = 2.4
-	quest_collision.shape = quest_shape
-	quest_area.add_child(quest_collision)
-
 
 func _add_patrol_points(world: Node3D) -> void:
 	var patrol_points := Node3D.new()
@@ -527,30 +471,10 @@ func _add_marker(parent: Node3D, marker_name: String, pos: Vector3) -> void:
 	parent.add_child(marker)
 
 
-func _add_inventory(world: Node3D) -> void:
-	var inventory := Node.new()
-	inventory.name = "Inventory"
-	inventory.set_script(load("res://scripts/adventure_inventory.gd"))
-	world.add_child(inventory)
-
-
-func _add_quest_state(world: Node3D) -> void:
-	var quest := Node.new()
-	quest.name = "QuestState"
-	quest.set_script(load("res://scripts/adventure_quest_state.gd"))
-	quest.set("hud_path", NodePath("../HUD"))
-	quest.set("npc_interactable_path", NodePath("../NPCs/ScoutRobotNPC/QuestGiverArea"))
-	quest.set("collectible_path", NodePath("../Level/Collectibles/Relic"))
-	quest.set("inventory_path", NodePath("../Inventory"))
-	world.add_child(quest)
-
-
 func _add_hud(world: Node3D) -> void:
 	var hud := CanvasLayer.new()
 	hud.name = "HUD"
 	hud.set_script(load("res://scripts/adventure_hud.gd"))
-	hud.set("inventory_path", NodePath("../Inventory"))
-	hud.set("input_reader_path", NodePath("../InputReader"))
 	world.add_child(hud)
 
 	var root := Control.new()
@@ -558,16 +482,6 @@ func _add_hud(world: Node3D) -> void:
 	root.anchor_right = 1.0
 	root.anchor_bottom = 1.0
 	hud.add_child(root)
-
-	var objective := Label.new()
-	objective.name = "ObjectiveLabel"
-	objective.anchor_right = 0.55
-	objective.offset_left = 20.0
-	objective.offset_top = 18.0
-	objective.offset_right = 520.0
-	objective.offset_bottom = 58.0
-	objective.text = "Talk to the scout."
-	root.add_child(objective)
 
 func _assign_owner(node: Node, owner: Node) -> void:
 	for child in node.get_children():
