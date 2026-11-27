@@ -1,0 +1,26 @@
+{
+ "scene": "res://scenes/main.tscn",
+ "boot_frames": 240,
+ "shots": [
+  {
+   "name": "t",
+   "ops": [
+    {
+     "op": "nset",
+     "node": "HUD",
+     "prop": "visible",
+     "value": false
+    },
+    {
+     "op": "tmpl_move",
+     "dur": 2,
+     "yaw_rate": 0
+    },
+    {
+     "op": "still",
+     "file": "/Users/himanshu/codes/game/gtm/footage/v2-ironvale/thumb_template_robot.png"
+    }
+   ]
+  }
+ ]
+}

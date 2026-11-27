@@ -263,6 +263,8 @@ func _apply_dev_args() -> void:
 			_dev_placed = true
 		elif a == "--nosave":
 			_dev_placed = true
+			if game:
+				game.persist = false
 		elif a == "--bench":
 			bench_mode = true
 		elif a.begins_with("--fx="):

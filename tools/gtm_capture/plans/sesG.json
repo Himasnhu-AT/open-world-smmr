@@ -1,0 +1,166 @@
+{
+ "shots": [
+  {
+   "name": "x02_task_letter_from_townsperson",
+   "ops": [
+    {
+     "op": "hud",
+     "adv": true,
+     "world": true
+    },
+    {
+     "op": "tod",
+     "h": 10
+    },
+    {
+     "op": "place",
+     "x": 165,
+     "z": 655,
+     "face": [
+      150,
+      640
+     ],
+     "pitch": -12
+    },
+    {
+     "op": "settle",
+     "max": 700,
+     "extra": 120
+    },
+    {
+     "op": "wait",
+     "s": 6.5
+    },
+    {
+     "op": "info"
+    },
+    {
+     "op": "rec"
+    },
+    {
+     "op": "wait",
+     "s": 0.8
+    },
+    {
+     "op": "goto_npc",
+     "stop": 1.9,
+     "pause": 0.1,
+     "max_s": 14
+    },
+    {
+     "op": "interact"
+    },
+    {
+     "op": "wait",
+     "s": 7.5
+    },
+    {
+     "op": "end"
+    },
+    {
+     "op": "info"
+    }
+   ]
+  },
+  {
+   "name": "r12_talk_to_townsfolk",
+   "ops": [
+    {
+     "op": "wait",
+     "s": 1
+    },
+    {
+     "op": "rec"
+    },
+    {
+     "op": "wait",
+     "s": 0.6
+    },
+    {
+     "op": "goto_npc",
+     "stop": 1.9,
+     "pause": 0.1,
+     "max_s": 12
+    },
+    {
+     "op": "interact"
+    },
+    {
+     "op": "wait",
+     "s": 5.6
+    },
+    {
+     "op": "goto_npc",
+     "stop": 1.9,
+     "pause": 0.1,
+     "max_s": 12
+    },
+    {
+     "op": "interact"
+    },
+    {
+     "op": "wait",
+     "s": 5.6
+    },
+    {
+     "op": "goto_npc",
+     "stop": 1.9,
+     "pause": 0.1,
+     "max_s": 12
+    },
+    {
+     "op": "interact"
+    },
+    {
+     "op": "wait",
+     "s": 5.6
+    },
+    {
+     "op": "goto_npc",
+     "stop": 1.9,
+     "pause": 0.1,
+     "max_s": 12
+    },
+    {
+     "op": "interact"
+    },
+    {
+     "op": "wait",
+     "s": 5.6
+    },
+    {
+     "op": "end"
+    },
+    {
+     "op": "info"
+    }
+   ]
+  },
+  {
+   "name": "thumbmap",
+   "ops": [
+    {
+     "op": "hud",
+     "adv": false,
+     "world": true
+    },
+    {
+     "op": "tap",
+     "code": "M"
+    },
+    {
+     "op": "wait",
+     "s": 0.6
+    },
+    {
+     "op": "still",
+     "file": "/Users/himanshu/codes/game/gtm/footage/v2-ironvale/thumb_survey_map_1080p.png"
+    },
+    {
+     "op": "tap",
+     "code": "M"
+    }
+   ]
+  }
+ ]
+}

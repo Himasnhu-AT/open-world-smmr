@@ -8,7 +8,9 @@ class_name HumanAnims
 ##   the run's arms are not taken from the clip: each arm swings from the opposite thigh's angle, so it is
 ##   always in step with the legs and stays close to the body (see GAIT);
 ## - the talk clips carry the arms far from the body, so their mean arm direction is brought down to the sides;
-## - "idle" and "ride" are not clips: they are posed per skeleton from limb directions (see _pose).
+## - a model keeps its own size and limb lengths in every clip: clip scale tracks and limb position tracks are
+##   dropped, the hips' travel is converted to the model's size, and each clip is stood on the ground;
+## - "idle", "ride" and "air" are not clips: they are posed per skeleton from limb directions (see _pose).
 
 const CLIPS := {
 	"walk": "res://assets/iv/anims/walk_std.glb",
@@ -17,8 +19,54 @@ const CLIPS := {
 	"talk_angry": "res://assets/iv/anims/talk_angry.glb",
 	"hammer": "res://assets/iv/anims/hammer.glb",
 	"attack": "res://assets/iv/anims/attack.glb",
+	# Generated with NVIDIA Kimodo on the same rig at adult size (tools/kimodo). In place, loops closed, facing +Z.
+	# Built only for the models that ask for them (see attach).
+	"k_idle": "res://assets/iv/anims/kimodo_idle.glb",
+	"k_walk": "res://assets/iv/anims/kimodo_walk.glb",
+	"k_jog": "res://assets/iv/anims/kimodo_jog.glb",
+	"k_sprint": "res://assets/iv/anims/kimodo_sprint.glb",
+	"k_talk": "res://assets/iv/anims/kimodo_talk.glb",
+	"k_talk_animated": "res://assets/iv/anims/kimodo_talk_animated.glb",
+	"k_sweep": "res://assets/iv/anims/kimodo_sweep.glb",
+	"k_hammer": "res://assets/iv/anims/kimodo_hammer.glb",
+	"k_carry_sack": "res://assets/iv/anims/kimodo_carry_sack.glb",
+	"k_sit_idle": "res://assets/iv/anims/kimodo_sit_idle.glb",
+	"k_lean_wall": "res://assets/iv/anims/kimodo_lean_wall.glb",
+	"k_walk_start": "res://assets/iv/anims/kimodo_walk_start.glb",
+	"k_walk_stop": "res://assets/iv/anims/kimodo_walk_stop.glb",
+	"k_run_start": "res://assets/iv/anims/kimodo_run_start.glb",
+	"k_run_stop": "res://assets/iv/anims/kimodo_run_stop.glb",
+	"k_turn_left_90": "res://assets/iv/anims/kimodo_turn_left_90.glb",
+	"k_turn_right_90": "res://assets/iv/anims/kimodo_turn_right_90.glb",
+	"k_turn_180_left": "res://assets/iv/anims/kimodo_turn_180_left.glb",
+	"k_turn_180_right": "res://assets/iv/anims/kimodo_turn_180_right.glb",
+	"k_jump": "res://assets/iv/anims/kimodo_jump.glb",
+	"k_jump_start": "res://assets/iv/anims/kimodo_jump_start.glb",
+	"k_jump_fall": "res://assets/iv/anims/kimodo_jump_fall.glb",
+	"k_jump_land": "res://assets/iv/anims/kimodo_jump_land.glb",
+	"k_sit_down": "res://assets/iv/anims/kimodo_sit_down.glb",
+	"k_stand_up": "res://assets/iv/anims/kimodo_stand_up.glb",
+	"k_ride_walk": "res://assets/iv/anims/kimodo_ride_walk.glb",
+	"k_ride_gallop": "res://assets/iv/anims/kimodo_ride_gallop.glb",
+	"k_idle_upright": "res://assets/iv/anims/kimodo_idle_upright.glb",
+	"k_idle_hands_hips": "res://assets/iv/anims/kimodo_idle_hands_hips.glb",
+	"k_idle_arms_folded": "res://assets/iv/anims/kimodo_idle_arms_folded.glb",
+	"k_idle_glance": "res://assets/iv/anims/kimodo_idle_glance.glb",
+	"k_leap_air": "res://assets/iv/anims/kimodo_leap_air.glb",
+	"k_run": "res://assets/iv/anims/kimodo_run.glb",
+	"k_sprint_fast": "res://assets/iv/anims/kimodo_sprint_fast.glb",
 }
-const LOOPING := ["walk", "run", "talk", "talk_angry", "hammer"]
+## Built for every model.
+const BASE := ["walk", "run", "talk", "talk_angry", "hammer", "attack"]
+const LOOPING := ["walk", "run", "talk", "talk_angry", "hammer",
+	"k_idle", "k_walk", "k_jog", "k_sprint", "k_talk", "k_talk_animated", "k_sweep", "k_hammer", "k_carry_sack",
+	"k_sit_idle", "k_lean_wall", "k_jump_fall", "k_ride_walk", "k_ride_gallop",
+	"k_idle_upright", "k_idle_hands_hips", "k_idle_arms_folded", "k_idle_glance", "k_leap_air", "k_run", "k_sprint_fast"]
+## Clips whose feet are meant to be off the ground: not stood on it.
+const AIRBORNE := ["k_jump_fall", "k_leap_air", "k_ride_walk", "k_ride_gallop"]
+## Clips that begin in the air and come down: the game's physics has already put the body on the ground when they
+## play, so every frame is stood on the ground, not just the lowest one.
+const LANDING := ["k_jump_land"]
 const LIB := "iv"
 ## How far (0..1) each clip's mean upper-arm direction is moved toward hanging at the side.
 const ARM_RELAX := {"talk": 0.7, "talk_angry": 0.5}
@@ -46,6 +94,12 @@ const IDLE_STEP := 0.25
 ## Hip height (m) of the figures in the game; clip ground speeds are measured in hip heights per second.
 const HIP_HEIGHT := 0.92
 const ANALYSIS_SAMPLES := 48
+## A foot counts as planted while it is within this fraction of hip height of its lowest point.
+const STANCE_BAND := 0.03
+## Share of a clip's sideways and fore-aft hip travel that is kept (the rest is drift the game does not want).
+const SWAY_KEPT := 0.3
+## Most a clip may be raised or lowered to stand it on the ground, as a fraction of hip height.
+const GROUND_FIX_MAX := 0.2
 ## Marker for _pose: keep this bone at its rest orientation whatever its parents do (flat feet).
 const KEEP := Vector3.ZERO
 
@@ -55,12 +109,20 @@ static var _track_prefix: String = "Armature/Skeleton3D"
 
 
 static func _ensure_clips() -> void:
-	if not _clips.is_empty():
-		return
-	for name in CLIPS:
-		var ps := load(CLIPS[name]) as PackedScene
-		if ps == null:
-			continue
+	for name: String in BASE:
+		_ensure_clip(name)
+
+
+## Loads and measures one clip the first time it is wanted. False when there is no such clip.
+static func _ensure_clip(name: String) -> bool:
+	if _clips.has(name):
+		return true
+	if not CLIPS.has(name):
+		return false
+	var ps := load(CLIPS[name]) as PackedScene
+	if ps == null:
+		return false
+	if true:
 		var inst := ps.instantiate()
 		var ap := inst.get_node_or_null("AnimationPlayer") as AnimationPlayer
 		var sk := inst.find_child("Skeleton3D", true, false) as Skeleton3D
@@ -72,25 +134,32 @@ static func _ensure_clips() -> void:
 				order.append(sk.get_bone_name(i))
 				lorigin[sk.get_bone_name(i)] = sk.get_bone_rest(i).origin
 			var hips_track := -1
+			var size := 1.0
 			for t in range(a.get_track_count()):
+				var on_hips := str(a.track_get_path(t)).ends_with(":Hips")
 				if a.track_get_type(t) == Animation.TYPE_ROTATION_3D:
 					_track_prefix = str(a.track_get_path(t)).get_slice(":", 0)
-				elif a.track_get_type(t) == Animation.TYPE_POSITION_3D and str(a.track_get_path(t)).ends_with(":Hips"):
+				elif a.track_get_type(t) == Animation.TYPE_POSITION_3D and on_hips:
 					hips_track = t
+				elif a.track_get_type(t) == Animation.TYPE_SCALE_3D and on_hips and a.track_get_key_count(t) > 0:
+					# some library clips play on an enlarged figure (the standard walk: x1.18)
+					size = (a.track_get_key_value(t, 0) as Vector3).y
 			var clip := {
 				"anim": a, "hips": sk.get_bone_rest(sk.find_bone("Hips")).origin,
 				"grest": _global_rests(sk), "gpos": _global_positions(sk), "parent": _parents(sk), "lrest": _local_rests(sk),
-				"order": order, "lorigin": lorigin, "tracks": _rotation_tracks(a), "hips_track": hips_track,
+				"order": order, "lorigin": lorigin, "tracks": _rotation_tracks(a), "hips_track": hips_track, "size": size,
 				# filled in by _analyse:
 				"relax": {}, "lean_fix": Quaternion.IDENTITY, "head_fix": Quaternion.IDENTITY, "thigh_mean": 0.0, "speed": 0.0, "lean": 0.0,
 			}
 			_analyse(clip, name)
 			_clips[name] = clip
 		inst.free()
+	return _clips.has(name)
 
 
 ## Adds (or reuses) the "iv" library on the model's AnimationPlayer. Returns the player.
-static func attach(model: Node, model_path: String) -> AnimationPlayer:
+## extra: names of clips beyond BASE this model also needs; each is retargeted once per model file.
+static func attach(model: Node, model_path: String, extra: Array = []) -> AnimationPlayer:
 	_ensure_clips()
 	var ap := model.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	var sk := model.find_child("Skeleton3D", true, false) as Skeleton3D
@@ -98,15 +167,18 @@ static func attach(model: Node, model_path: String) -> AnimationPlayer:
 		return ap
 	if not _libs.has(model_path):
 		_libs[model_path] = _build_library(sk)
+	var lib: AnimationLibrary = _libs[model_path]
+	for clip_name: String in extra:
+		if not lib.has_animation(clip_name) and _ensure_clip(clip_name):
+			lib.add_animation(clip_name, _retargeted(sk, clip_name))
 	if not ap.has_animation_library(LIB):
-		ap.add_animation_library(LIB, _libs[model_path])
+		ap.add_animation_library(LIB, lib)
 	return ap
 
 
 ## Speed over the ground (m/s) at which a gait clip's feet stop sliding when it plays at rate 1.
 static func ground_speed(name: String, fallback: float) -> float:
-	_ensure_clips()
-	var v := float(_clips[name].speed) * HIP_HEIGHT if _clips.has(name) else 0.0
+	var v := float(_clips[name].speed) * HIP_HEIGHT if _ensure_clip(name) else 0.0
 	return v if v > 0.1 else fallback
 
 
@@ -219,20 +291,19 @@ static func _analyse(clip: Dictionary, name: String) -> void:
 	clip.thigh_mean = thigh_sum / (2.0 * n)
 	# ground speed: how fast a foot travels backward under the hips while it is on the ground
 	var hip_height: float = (clip.gpos["Hips"] as Vector3).y - (clip.gpos["LeftToeBase"] as Vector3).y
-	var v_sum := 0.0
-	var v_count := 0
+	# The median, not the mean: at heel strike and toe-off the foot is low but not yet travelling at ground
+	# speed, and those samples pull a mean 15-20% under the distance the figure really covers.
+	var stance: Array[float] = []
 	for side: String in ["Left", "Right"]:
 		var ys: Array = foot_y[side]
 		var zs: Array = foot_z[side]
 		var y_min: float = ys.min()
 		for k in range(n):
-			if float(ys[k]) > y_min + 0.07 * hip_height:
+			if float(ys[k]) > y_min + STANCE_BAND * hip_height:
 				continue
-			var v := -(float(zs[(k + 1) % n]) - float(zs[(k - 1 + n) % n])) / (2.0 * dt)
-			if v > 0.0:
-				v_sum += v
-				v_count += 1
-	clip.speed = (v_sum / v_count / hip_height) if v_count > 0 else 0.0
+			stance.append(-(float(zs[(k + 1) % n]) - float(zs[(k - 1 + n) % n])) / (2.0 * dt))
+	stance.sort()
+	clip.speed = maxf(stance[stance.size() >> 1] / hip_height, 0.0) if not stance.is_empty() else 0.0
 	var mean_up := up_sum.normalized()
 	clip.lean = mean_up.angle_to(Vector3.UP)
 	if GAIT.has(name):
@@ -330,33 +401,111 @@ static func _retarget(a: Animation, clip: Dictionary, gait: Dictionary, tgrest: 
 
 static func _build_library(sk: Skeleton3D) -> AnimationLibrary:
 	var lib := AnimationLibrary.new()
+	for name: String in BASE:
+		if _clips.has(name):
+			lib.add_animation(name, _retargeted(sk, name))
+	lib.add_animation("idle", _idle(sk))
+	lib.add_animation("ride", _ride(sk))
+	lib.add_animation("air", _air(sk))
+	return lib
+
+
+## One library clip on this skeleton: rotations retargeted, the hips' travel at the model's size, feet on the ground.
+static func _retargeted(sk: Skeleton3D, name: String) -> Animation:
 	var hips_bone := sk.find_bone("Hips")
 	var rest_hips := sk.get_bone_rest(hips_bone).origin
 	var tgrest := _global_rests(sk)
 	var tgpos := _global_positions(sk)
 	var tparent := _parents(sk)
-	for name in _clips:
-		var clip: Dictionary = _clips[name]
-		var a := (clip.anim as Animation).duplicate(true) as Animation
-		_retarget(a, clip, GAIT.get(name, {}), tgrest, tgpos, tparent)
-		var clip_hips: Vector3 = clip.hips
-		for t in range(a.get_track_count()):
-			if a.track_get_type(t) != Animation.TYPE_POSITION_3D:
-				continue
-			if not str(a.track_get_path(t)).ends_with(":Hips"):
-				continue
-			var first: Vector3 = a.track_get_key_value(t, 0)
-			for k in range(a.track_get_key_count(t)):
-				var v: Vector3 = a.track_get_key_value(t, k)
-				# keep vertical bob + small sway, drop drift, re-base to this model's hip height
-				var nv := Vector3(rest_hips.x + (v.x - first.x) * 0.3, rest_hips.y + (v.y - clip_hips.y), rest_hips.z + (v.z - first.z) * 0.3)
-				a.track_set_key_value(t, k, nv)
-		a.loop_mode = Animation.LOOP_LINEAR if name in LOOPING else Animation.LOOP_NONE
-		lib.add_animation(name, a)
-	lib.add_animation("idle", _idle(sk))
-	lib.add_animation("ride", _ride(sk))
-	lib.add_animation("air", _air(sk))
-	return lib
+	# the Kimodo clips are already in place and cleaned, so all of their hip travel is kept (sitting down needs it)
+	var kept := 1.0 if name.begins_with("k_") else SWAY_KEPT
+	var clip: Dictionary = _clips[name]
+	var a := (clip.anim as Animation).duplicate(true) as Animation
+	_retarget(a, clip, GAIT.get(name, {}), tgrest, tgpos, tparent)
+	var clip_hips: Vector3 = clip.hips
+	# The figure the clip was made on, measured at the hips: its rig's rest height times the scale the clip
+	# puts on it. Everything the clip says in length units is converted by this ratio.
+	var ratio := rest_hips.y / maxf(clip_hips.y * float(clip.size), 0.001)
+	var hips_track := -1
+	for t in range(a.get_track_count() - 1, -1, -1):
+		var kind := a.track_get_type(t)
+		var on_hips := str(a.track_get_path(t)).ends_with(":Hips")
+		# Only rotations and the hips' position may drive a model. Scale tracks and the other bones'
+		# position tracks carry the clip figure's size and limb lengths: left in, a model grows, shrinks and
+		# changes arm length whenever it changes clip.
+		if kind == Animation.TYPE_SCALE_3D or (kind == Animation.TYPE_POSITION_3D and not on_hips):
+			a.remove_track(t)
+			if hips_track > t:
+				hips_track -= 1
+			continue
+		if kind != Animation.TYPE_POSITION_3D:
+			continue
+		hips_track = t
+		var first: Vector3 = a.track_get_key_value(t, 0)
+		for k in range(a.track_get_key_count(t)):
+			var v: Vector3 = a.track_get_key_value(t, k)
+			# keep vertical bob + small sway, drop drift, at this model's size
+			var nv := Vector3(rest_hips.x + (v.x - first.x) * kept * ratio, v.y * ratio, rest_hips.z + (v.z - first.z) * kept * ratio)
+			a.track_set_key_value(t, k, nv)
+	if hips_track >= 0 and not name in AIRBORNE:
+		# stand the model on the ground: at the lowest point of the clip the toes are where they rest
+		var lift := clampf(_foot_clearance(sk, a, hips_track), -GROUND_FIX_MAX, GROUND_FIX_MAX) * rest_hips.y
+		for k in range(a.track_get_key_count(hips_track)):
+			var v: Vector3 = a.track_get_key_value(hips_track, k)
+			a.track_set_key_value(hips_track, k, Vector3(v.x, v.y - lift, v.z))
+	if hips_track >= 0 and name in LANDING:
+		var rot := _rotation_tracks(a)
+		for k in range(a.track_get_key_count(hips_track)):
+			var above := _toes_above_rest(sk, a, hips_track, rot, a.track_get_key_time(hips_track, k))
+			if above > 0.0:
+				var v: Vector3 = a.track_get_key_value(hips_track, k)
+				a.track_set_key_value(hips_track, k, Vector3(v.x, v.y - above, v.z))
+	a.loop_mode = Animation.LOOP_LINEAR if name in LOOPING else Animation.LOOP_NONE
+	return a
+
+
+## How far above (+) or below (-) their rest height the toes are at the lowest point of a clip that is already
+## on the model's skeleton, as a fraction of the model's hip height.
+static func _foot_clearance(sk: Skeleton3D, a: Animation, hips_track: int) -> float:
+	var hips := sk.find_bone("Hips")
+	if hips < 0:
+		return 0.0
+	var rot := _rotation_tracks(a)
+	var low := INF
+	for k in range(ANALYSIS_SAMPLES):
+		low = minf(low, _toes_above_rest(sk, a, hips_track, rot, a.length * k / ANALYSIS_SAMPLES))
+	return low / maxf(sk.get_bone_rest(hips).origin.y, 0.001)
+
+
+## Height of the lower toe above where the toes rest (skeleton units) at one moment of a clip on this skeleton.
+## rot: the clip's rotation tracks by bone (see _rotation_tracks).
+static func _toes_above_rest(sk: Skeleton3D, a: Animation, hips_track: int, rot: Dictionary, time: float) -> float:
+	var left := sk.find_bone("LeftToeBase")
+	var right := sk.find_bone("RightToeBase")
+	var hips := sk.find_bone("Hips")
+	if left < 0 or right < 0 or hips < 0:
+		return 0.0
+	var count := sk.get_bone_count()
+	var g: Array[Quaternion] = []
+	var p: Array[Vector3] = []
+	g.resize(count)
+	p.resize(count)
+	for i in range(count):
+		var bname := sk.get_bone_name(i)
+		var parent := sk.get_bone_parent(i)
+		var rest := sk.get_bone_rest(i)
+		var q := rest.basis.get_rotation_quaternion()
+		if rot.has(bname):
+			q = a.rotation_track_interpolate(rot[bname], time)
+		var origin := rest.origin
+		if i == hips:
+			origin = a.position_track_interpolate(hips_track, time)
+		var pg := g[parent] if parent >= 0 else Quaternion.IDENTITY
+		var pp := p[parent] if parent >= 0 else Vector3.ZERO
+		g[i] = pg * q
+		p[i] = pp + pg * origin
+	var rest_low := minf(sk.get_bone_global_rest(left).origin.y, sk.get_bone_global_rest(right).origin.y)
+	return minf(p[left].y, p[right].y) - rest_low
 
 
 ## Poses a skeleton from directions. dirs: bone -> the model-space direction it should point in (the character

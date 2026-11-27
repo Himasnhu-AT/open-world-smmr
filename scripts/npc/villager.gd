@@ -35,6 +35,11 @@ var _look: float = 0.0
 const LOOK_RANGE := 6.5
 const LOOK_YAW_LIMIT := 1.15
 const LOOK_PITCH_LIMIT := 0.4
+## Clips beyond the shared set that townsfolk use (see HumanAnims.attach).
+const EXTRA_CLIPS := ["k_walk", "k_talk", "k_talk_animated", "k_idle_upright", "k_idle_hands_hips", "k_idle_arms_folded", "k_idle_glance"]
+## Ways of standing about; each townsperson picks one whenever they stop.
+const IDLE_CLIPS := ["idle", "k_idle_upright", "k_idle_upright", "k_idle_glance", "k_idle_hands_hips", "k_idle_arms_folded"]
+const TALK_CLIPS := ["talk", "k_talk", "k_talk_animated"]
 
 
 func init(p_world: WorldData, p_manager: Node, model: Node3D, model_path: String, p_role: String, p_name: String, seed_value: int) -> void:
@@ -45,9 +50,12 @@ func init(p_world: WorldData, p_manager: Node, model: Node3D, model_path: String
 	_rng.seed = seed_value
 	speed = _rng.randf_range(1.05, 1.4)
 	add_child(model)
-	ap = HumanAnims.attach(model, model_path)
+	ap = HumanAnims.attach(model, model_path, EXTRA_CLIPS)
 	if ap:
 		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		# two walks are in use, so a street is not one gait repeated
+		if seed_value % 2 == 0 and ap.has_animation("%s/k_walk" % HumanAnims.LIB):
+			walk_anim = "k_walk"
 	_skel = model.find_child("Skeleton3D", true, false) as Skeleton3D
 	if _skel:
 		_head = _skel.find_bone("Head")
@@ -63,7 +71,7 @@ func init(p_world: WorldData, p_manager: Node, model: Node3D, model_path: String
 	area.add_child(cs)
 	add_child(area)
 	timer = _rng.randf_range(0.5, 6.0)
-	_play("idle")
+	_play(_idle_clip())
 
 
 func set_graph(p_nodes: Array, p_adj: Array) -> void:
@@ -84,8 +92,8 @@ func _play(anim_name: String, blend: float = 0.25) -> void:
 	var full := "%s/%s" % [HumanAnims.LIB, anim_name]
 	if ap.has_animation(full):
 		ap.play(full, blend)
-		if anim_name == "walk":
-			ap.speed_scale = speed / HumanAnims.ground_speed("walk", 1.2)
+		if anim_name == "walk" or anim_name == "k_walk":
+			ap.speed_scale = speed / HumanAnims.ground_speed(anim_name, 1.2)
 		else:
 			ap.speed_scale = 1.0
 		_cur = anim_name
@@ -159,7 +167,7 @@ func _behave(delta: float) -> void:
 			if timer <= 0.0:
 				state = State.IDLE
 				timer = _rng.randf_range(2.0, 5.0)
-				_play("idle")
+				_play(_idle_clip())
 		State.WALK:
 			_walk(delta)
 	rotation.y = lerp_angle(rotation.y, _yaw, 1.0 - exp(-6.0 * delta))
@@ -180,7 +188,7 @@ func _choose_destination() -> void:
 		timer = 3.0
 		return
 	state = State.WALK
-	_play("walk")
+	_play(walk_anim)
 
 
 func _walk(delta: float) -> void:
@@ -208,7 +216,7 @@ func _walk(delta: float) -> void:
 					# stop at the end of the strip and work a while before walking back
 					state = State.IDLE
 					timer = _rng.randf_range(8.0, 20.0)
-					_play("hammer" if _rng.randf() < 0.6 else "idle")
+					_play("hammer" if _rng.randf() < 0.6 else _idle_clip())
 		else:
 			path.remove_at(0)
 			if path.is_empty():
@@ -228,9 +236,19 @@ func _arrive() -> void:
 	if role == "smith" and r < 0.7:
 		_play("hammer")
 	elif r < 0.3:
-		_play("talk")
+		_play(_talk_clip())
 	else:
-		_play("idle")
+		_play(_idle_clip())
+
+
+func _idle_clip() -> String:
+	var pick: String = IDLE_CLIPS[_rng.randi() % IDLE_CLIPS.size()]
+	return pick if ap and ap.has_animation("%s/%s" % [HumanAnims.LIB, pick]) else "idle"
+
+
+func _talk_clip() -> String:
+	var pick: String = TALK_CLIPS[_rng.randi() % TALK_CLIPS.size()]
+	return pick if ap and ap.has_animation("%s/%s" % [HumanAnims.LIB, pick]) else "talk"
 
 
 func _nearest_node(p: Vector2) -> int:
@@ -272,6 +290,6 @@ func on_interacted_by(by: Node) -> void:
 		_yaw = atan2(d.x, d.z)
 	state = State.TALK
 	timer = 4.5
-	_play("talk_angry" if role == "guard" else "talk")
+	_play("talk_angry" if role == "guard" else _talk_clip())
 	if manager and manager.has_method("speak"):
 		manager.speak(self)

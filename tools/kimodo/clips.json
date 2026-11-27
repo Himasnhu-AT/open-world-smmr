@@ -1,0 +1,546 @@
+{
+  "idle": {
+    "file": "assets/iv/anims/kimodo_idle.glb",
+    "loop": true,
+    "length_s": 5.367,
+    "source_take": "idle_s11",
+    "seed": 11,
+    "prompt": "A person stands still in a relaxed pose, breathing calmly and slowly shifting their weight from one foot to the other.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        90,
+        240
+      ],
+      "face": "face"
+    }
+  },
+  "walk": {
+    "file": "assets/iv/anims/kimodo_walk.glb",
+    "loop": true,
+    "length_s": 1.167,
+    "source_take": "walk_s23",
+    "seed": 23,
+    "prompt": "A person walks forward at a normal, relaxed pace in a straight line.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        25,
+        45
+      ],
+      "face": "travel"
+    },
+    "speed_mps": 1.33
+  },
+  "jog": {
+    "file": "assets/iv/anims/kimodo_jog.glb",
+    "loop": true,
+    "length_s": 0.7,
+    "source_take": "jog_s11",
+    "seed": 11,
+    "prompt": "A person jogs forward at a steady, easy pace in a straight line.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        16,
+        32
+      ],
+      "face": "travel"
+    },
+    "speed_mps": 2.17
+  },
+  "sprint": {
+    "file": "assets/iv/anims/kimodo_sprint.glb",
+    "loop": true,
+    "length_s": 0.667,
+    "source_take": "sprint_s23",
+    "seed": 23,
+    "prompt": "A person sprints forward as fast as they can in a straight line.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        12,
+        28
+      ],
+      "face": "travel"
+    },
+    "speed_mps": 3.13
+  },
+  "talk": {
+    "file": "assets/iv/anims/kimodo_talk.glb",
+    "loop": true,
+    "length_s": 4.633,
+    "source_take": "talk_s11",
+    "seed": 11,
+    "prompt": "A person stands and talks, gesturing calmly with their hands while explaining something.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        90,
+        240
+      ],
+      "face": "face"
+    }
+  },
+  "talk_animated": {
+    "file": "assets/iv/anims/kimodo_talk_animated.glb",
+    "loop": true,
+    "length_s": 4.533,
+    "source_take": "talk_animated_s11",
+    "seed": 11,
+    "prompt": "A person stands and talks excitedly, gesturing with both hands and arms.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        90,
+        240
+      ],
+      "face": "face"
+    }
+  },
+  "sweep": {
+    "file": "assets/iv/anims/kimodo_sweep.glb",
+    "loop": true,
+    "length_s": 2.1,
+    "source_take": "sweep2_s11",
+    "seed": 11,
+    "prompt": "A person sweeps the floor with a long broom held in both hands, pushing it from side to side in broad strokes.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        30,
+        150
+      ],
+      "face": "face"
+    }
+  },
+  "hammer": {
+    "file": "assets/iv/anims/kimodo_hammer.glb",
+    "loop": true,
+    "length_s": 2.4,
+    "source_take": "hammer2_s23",
+    "seed": 23,
+    "prompt": "A blacksmith stands at an anvil and hammers, raising the hammer in the right hand above the shoulder and striking down hard, again and again.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        25,
+        75
+      ],
+      "face": "face",
+      "trim": [
+        20,
+        165
+      ],
+      "energy": 1,
+      "skip": 0
+    }
+  },
+  "carry_sack": {
+    "file": "assets/iv/anims/kimodo_carry_sack.glb",
+    "loop": true,
+    "length_s": 1.267,
+    "source_take": "carry_sack_s23",
+    "seed": 23,
+    "prompt": "A person walks forward carrying a heavy sack on their right shoulder, holding it with both hands.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        25,
+        45
+      ],
+      "face": "travel"
+    },
+    "speed_mps": 0.87
+  },
+  "sit_idle": {
+    "file": "assets/iv/anims/kimodo_sit_idle.glb",
+    "loop": true,
+    "length_s": 3.133,
+    "source_take": "sit_bench_s11",
+    "seed": 11,
+    "prompt": "A person sits on a bench, resting with their hands on their knees.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        90,
+        240
+      ],
+      "face": "face"
+    }
+  },
+  "lean_wall": {
+    "file": "assets/iv/anims/kimodo_lean_wall.glb",
+    "loop": true,
+    "length_s": 3.7,
+    "source_take": "lean_wall_s23",
+    "seed": 23,
+    "prompt": "A person leans with their back against a wall, arms crossed, idly waiting.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        90,
+        240
+      ],
+      "face": "face"
+    }
+  },
+  "walk_start": {
+    "file": "assets/iv/anims/kimodo_walk_start.glb",
+    "loop": false,
+    "length_s": 2,
+    "source_take": "walk_start_s23",
+    "seed": 23,
+    "prompt": "A person stands still, then starts walking forward at a normal pace.",
+    "spec": {
+      "mode": "one",
+      "auto": "start",
+      "dur": 2
+    },
+    "travel_m": 2
+  },
+  "walk_stop": {
+    "file": "assets/iv/anims/kimodo_walk_stop.glb",
+    "loop": false,
+    "length_s": 2.4,
+    "source_take": "walk_stop_s23",
+    "seed": 23,
+    "prompt": "A person walks forward at a normal pace, then slows down and stops, standing still.",
+    "spec": {
+      "mode": "one",
+      "auto": "stop",
+      "dur": 2.4
+    },
+    "travel_m": 1.65
+  },
+  "run_start": {
+    "file": "assets/iv/anims/kimodo_run_start.glb",
+    "loop": false,
+    "length_s": 1.6,
+    "source_take": "run_start_s11",
+    "seed": 11,
+    "prompt": "A person stands still, then starts running forward.",
+    "spec": {
+      "mode": "one",
+      "auto": "start",
+      "dur": 1.6
+    },
+    "travel_m": 2.41
+  },
+  "run_stop": {
+    "file": "assets/iv/anims/kimodo_run_stop.glb",
+    "loop": false,
+    "length_s": 2.2,
+    "source_take": "run_stop_s23",
+    "seed": 23,
+    "prompt": "A person runs forward, then slows down and stops, standing still.",
+    "spec": {
+      "mode": "one",
+      "auto": "stop",
+      "dur": 2.2
+    },
+    "travel_m": 2.07
+  },
+  "turn_left_90": {
+    "file": "assets/iv/anims/kimodo_turn_left_90.glb",
+    "loop": false,
+    "length_s": 2.167,
+    "source_take": "turn_left_90_s11",
+    "seed": 11,
+    "prompt": "A person standing still turns 90 degrees to their left in place.",
+    "spec": {
+      "mode": "one",
+      "auto": "turn"
+    },
+    "turn_deg": 92
+  },
+  "turn_right_90": {
+    "file": "assets/iv/anims/kimodo_turn_right_90.glb",
+    "loop": false,
+    "length_s": 2.167,
+    "source_take": "turn_right_90_s23",
+    "seed": 23,
+    "prompt": "A person standing still turns 90 degrees to their right in place.",
+    "spec": {
+      "mode": "one",
+      "auto": "turn"
+    },
+    "turn_deg": -98.5
+  },
+  "turn_180_left": {
+    "file": "assets/iv/anims/kimodo_turn_180_left.glb",
+    "loop": false,
+    "length_s": 2.267,
+    "source_take": "turn_180_s11",
+    "seed": 11,
+    "prompt": "A person standing still turns around 180 degrees in place to face the opposite direction.",
+    "spec": {
+      "mode": "one",
+      "auto": "turn"
+    },
+    "turn_deg": 186.7
+  },
+  "turn_180_right": {
+    "file": "assets/iv/anims/kimodo_turn_180_right.glb",
+    "loop": false,
+    "length_s": 2.667,
+    "source_take": "turn_180_s23",
+    "seed": 23,
+    "prompt": "A person standing still turns around 180 degrees in place to face the opposite direction.",
+    "spec": {
+      "mode": "one",
+      "auto": "turn"
+    },
+    "turn_deg": -175.7
+  },
+  "jump": {
+    "file": "assets/iv/anims/kimodo_jump.glb",
+    "loop": false,
+    "length_s": 2.3,
+    "source_take": "jump_s11",
+    "seed": 11,
+    "prompt": "A person jumps straight up in place and lands on both feet.",
+    "spec": {
+      "mode": "one",
+      "auto": "jump",
+      "part": "full"
+    }
+  },
+  "jump_start": {
+    "file": "assets/iv/anims/kimodo_jump_start.glb",
+    "loop": false,
+    "length_s": 0.867,
+    "source_take": "jump_s11",
+    "seed": 11,
+    "prompt": "A person jumps straight up in place and lands on both feet.",
+    "spec": {
+      "mode": "one",
+      "auto": "jump",
+      "part": "start"
+    },
+    "travel_m": 0.07
+  },
+  "jump_fall": {
+    "file": "assets/iv/anims/kimodo_jump_fall.glb",
+    "loop": true,
+    "length_s": 0.6,
+    "source_take": "jump_s11",
+    "seed": 11,
+    "prompt": "A person jumps straight up in place and lands on both feet.",
+    "spec": {
+      "mode": "pingpong",
+      "auto": "jump",
+      "part": "fall"
+    }
+  },
+  "jump_land": {
+    "file": "assets/iv/anims/kimodo_jump_land.glb",
+    "loop": false,
+    "length_s": 0.967,
+    "source_take": "jump_s11",
+    "seed": 11,
+    "prompt": "A person jumps straight up in place and lands on both feet.",
+    "spec": {
+      "mode": "one",
+      "auto": "jump",
+      "part": "land"
+    }
+  },
+  "sit_down": {
+    "file": "assets/iv/anims/kimodo_sit_down.glb",
+    "loop": false,
+    "length_s": 2.367,
+    "source_take": "sit_down_s23",
+    "seed": 23,
+    "prompt": "A person stands, then sits down on a bench.",
+    "spec": {
+      "mode": "one",
+      "auto": "height",
+      "pre": 15,
+      "post": 15
+    }
+  },
+  "stand_up": {
+    "file": "assets/iv/anims/kimodo_stand_up.glb",
+    "loop": false,
+    "length_s": 2.333,
+    "source_take": "stand_up2_s11",
+    "seed": 11,
+    "prompt": "A person sits on a chair. / then: A person stands up from the chair.",
+    "spec": {
+      "mode": "one",
+      "auto": "height",
+      "pre": 15,
+      "post": 15
+    }
+  },
+  "ride_walk": {
+    "file": "assets/iv/anims/kimodo_ride_walk.glb",
+    "loop": true,
+    "length_s": 1.333,
+    "source_take": "ride_walk3_s37",
+    "seed": 37,
+    "prompt": "A person sits on a barrel with their legs spread wide on either side, holding reins in both hands, gently swaying forward and back as if riding a slowly walking horse.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        25,
+        120
+      ],
+      "face": "face",
+      "seated": 0.75
+    }
+  },
+  "ride_gallop": {
+    "file": "assets/iv/anims/kimodo_ride_gallop.glb",
+    "loop": true,
+    "length_s": 0.467,
+    "source_take": "ride_gallop3_s37",
+    "seed": 37,
+    "prompt": "A person sits on a barrel with their legs spread wide on either side, holding reins in both hands, bouncing up and down quickly as if riding a galloping horse.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        12,
+        60
+      ],
+      "face": "face",
+      "seated": 0.75
+    }
+  },
+  "idle_upright": {
+    "file": "assets/iv/anims/kimodo_idle_upright.glb",
+    "loop": true,
+    "length_s": 5.3,
+    "source_take": "idle_upright_s11",
+    "seed": 11,
+    "prompt": "A person stands upright and relaxed, head up and looking straight ahead, breathing calmly and slowly shifting their weight from one foot to the other.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        150,
+        180
+      ],
+      "face": "face",
+      "head_pitch": 3,
+      "energy": 0.3
+    }
+  },
+  "idle_hands_hips": {
+    "file": "assets/iv/anims/kimodo_idle_hands_hips.glb",
+    "loop": true,
+    "length_s": 5,
+    "source_take": "idle_hands_hips_s23",
+    "seed": 23,
+    "prompt": "A person stands upright with both hands on their hips, head up, looking straight ahead, shifting their weight slightly.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        150,
+        180
+      ],
+      "face": "face",
+      "head_pitch": 3,
+      "energy": 0.3
+    }
+  },
+  "idle_arms_folded": {
+    "file": "assets/iv/anims/kimodo_idle_arms_folded.glb",
+    "loop": true,
+    "length_s": 5,
+    "source_take": "idle_arms_folded_s23",
+    "seed": 23,
+    "prompt": "A person stands upright with arms crossed over their chest, head up, looking straight ahead, waiting patiently.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        150,
+        180
+      ],
+      "face": "face",
+      "head_pitch": 3,
+      "energy": 0.3
+    }
+  },
+  "idle_glance": {
+    "file": "assets/iv/anims/kimodo_idle_glance.glb",
+    "loop": true,
+    "length_s": 7.5,
+    "source_take": "idle_glance_s11",
+    "seed": 11,
+    "prompt": "A person stands upright and relaxed, looking ahead, then glancing slowly to the left and to the right.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        200,
+        240
+      ],
+      "face": "face",
+      "head_pitch": 3,
+      "energy": 0,
+      "trim": [
+        50,
+        300
+      ],
+      "skip": 0
+    }
+  },
+  "leap_air": {
+    "file": "assets/iv/anims/kimodo_leap_air.glb",
+    "loop": true,
+    "length_s": 1,
+    "source_take": "run_leap_s11 frames 32-36 (running-stride flight)",
+    "seed": 11,
+    "prompt": "A person runs forward and leaps over a gap with a long jump, legs in stride and arms out for balance, then keeps running.",
+    "spec": {
+      "mode": "hold",
+      "range": [
+        32,
+        36
+      ],
+      "dur": 1,
+      "torso_pitch": 12,
+      "head_pitch": 3
+    }
+  },
+  "run": {
+    "file": "assets/iv/anims/kimodo_run.glb",
+    "loop": true,
+    "length_s": 0.667,
+    "source_take": "sprint_s23 (k_sprint loop)",
+    "seed": 23,
+    "prompt": "A person sprints forward as fast as they can in a straight line.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        12,
+        28
+      ],
+      "face": "travel",
+      "stride": 1.2,
+      "retime": 1.35,
+      "head_pitch": 0
+    },
+    "stance_speed_mps": 4.06
+  },
+  "sprint_fast": {
+    "file": "assets/iv/anims/kimodo_sprint_fast.glb",
+    "loop": true,
+    "length_s": 0.667,
+    "source_take": "sprint_s23 (k_sprint loop)",
+    "seed": 23,
+    "prompt": "A person sprints forward as fast as they can in a straight line.",
+    "spec": {
+      "mode": "loop",
+      "cycle": [
+        12,
+        28
+      ],
+      "face": "travel",
+      "stride": 1.2,
+      "retime": 1.9,
+      "head_pitch": 0
+    },
+    "stance_speed_mps": 5.05
+  }
+}

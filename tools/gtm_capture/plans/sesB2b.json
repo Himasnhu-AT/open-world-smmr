@@ -1,0 +1,385 @@
+{
+ "shots": [
+  {
+   "name": "r15_time_passes_to_night_T_key",
+   "ops": [
+    {
+     "op": "tod",
+     "h": 16
+    },
+    {
+     "op": "cam",
+     "keys": [
+      {
+       "p": [
+        215,
+        32,
+        700
+       ],
+       "l": [
+        120,
+        14,
+        600
+       ]
+      }
+     ]
+    },
+    {
+     "op": "settle",
+     "max": 700,
+     "extra": 60
+    },
+    {
+     "op": "rec"
+    },
+    {
+     "op": "wait",
+     "s": 2.5
+    },
+    {
+     "op": "key",
+     "code": "T",
+     "down": true
+    },
+    {
+     "op": "mark",
+     "label": "T held (clock runs 2 game hours per second)"
+    },
+    {
+     "op": "wait",
+     "s": 3.6
+    },
+    {
+     "op": "key",
+     "code": "T",
+     "down": false
+    },
+    {
+     "op": "mark",
+     "label": "T released"
+    },
+    {
+     "op": "wait",
+     "s": 5
+    },
+    {
+     "op": "end"
+    }
+   ]
+  },
+  {
+   "name": "r15_alt_dusk_to_night_slow",
+   "ops": [
+    {
+     "op": "tod",
+     "h": 16
+    },
+    {
+     "op": "cam",
+     "keys": [
+      {
+       "p": [
+        215,
+        32,
+        700
+       ],
+       "l": [
+        120,
+        14,
+        600
+       ]
+      }
+     ]
+    },
+    {
+     "op": "wait",
+     "s": 1
+    },
+    {
+     "op": "rec"
+    },
+    {
+     "op": "tod_sweep",
+     "from": 16,
+     "to": 23.5,
+     "dur": 15
+    },
+    {
+     "op": "wait",
+     "s": 2
+    },
+    {
+     "op": "end"
+    }
+   ]
+  },
+  {
+   "name": "r16_lighting_fx_off_on_avenue",
+   "ops": [
+    {
+     "op": "tod",
+     "h": 8.5
+    },
+    {
+     "op": "cam",
+     "keys": [
+      {
+       "p": [
+        -159.61,
+        2.6,
+        246.47
+       ],
+       "l": [
+        -138.82,
+        1.6,
+        277.38
+       ]
+      }
+     ]
+    },
+    {
+     "op": "settle",
+     "max": 700,
+     "extra": 60
+    },
+    {
+     "op": "rec"
+    },
+    {
+     "op": "mark",
+     "label": "effects on (game default)"
+    },
+    {
+     "op": "wait",
+     "s": 4
+    },
+    {
+     "op": "fx",
+     "v": "ssil=0,ssao=0,ssr=0,glow=0,shadow=0"
+    },
+    {
+     "op": "mark",
+     "label": "fx=ssil=0,ssao=0,ssr=0,glow=0,shadow=0"
+    },
+    {
+     "op": "wait",
+     "s": 6
+    },
+    {
+     "op": "fx",
+     "v": "ssil=1,ssao=1,ssr=1,glow=1,shadow=1"
+    },
+    {
+     "op": "mark",
+     "label": "effects back on"
+    },
+    {
+     "op": "wait",
+     "s": 6
+    },
+    {
+     "op": "end"
+    }
+   ]
+  },
+  {
+   "name": "r16_lighting_fx_off_on_square",
+   "ops": [
+    {
+     "op": "tod",
+     "h": 9.5
+    },
+    {
+     "op": "cam",
+     "keys": [
+      {
+       "p": [
+        172,
+        7,
+        668
+       ],
+       "l": [
+        130,
+        10,
+        610
+       ]
+      }
+     ]
+    },
+    {
+     "op": "settle",
+     "max": 700,
+     "extra": 60
+    },
+    {
+     "op": "rec"
+    },
+    {
+     "op": "mark",
+     "label": "effects on (game default)"
+    },
+    {
+     "op": "wait",
+     "s": 3
+    },
+    {
+     "op": "fx",
+     "v": "ssil=0,ssao=0,ssr=0,glow=0,shadow=0"
+    },
+    {
+     "op": "mark",
+     "label": "fx=ssil=0,ssao=0,ssr=0,glow=0,shadow=0"
+    },
+    {
+     "op": "wait",
+     "s": 5
+    },
+    {
+     "op": "fx",
+     "v": "ssil=1,ssao=1,ssr=1,glow=1,shadow=1"
+    },
+    {
+     "op": "mark",
+     "label": "effects back on"
+    },
+    {
+     "op": "wait",
+     "s": 4
+    },
+    {
+     "op": "fx",
+     "v": "ssil=0,ssao=0,ssr=0,glow=0,shadow=0"
+    },
+    {
+     "op": "set",
+     "path": "sky.env.fog_enabled",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "sky.env.tonemap_mode",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "sky.env.adjustment_enabled",
+     "value": false
+    },
+    {
+     "op": "mark",
+     "label": "capture script also turned off fog, AgX tone mapping (linear) and colour adjustment: not a game switch"
+    },
+    {
+     "op": "wait",
+     "s": 5
+    },
+    {
+     "op": "set",
+     "path": "sky.env.fog_enabled",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "sky.env.tonemap_mode",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "sky.env.adjustment_enabled",
+     "value": true
+    },
+    {
+     "op": "fx",
+     "v": "ssil=1,ssao=1,ssr=1,glow=1,shadow=1"
+    },
+    {
+     "op": "mark",
+     "label": "everything back on"
+    },
+    {
+     "op": "wait",
+     "s": 3
+    },
+    {
+     "op": "end"
+    }
+   ]
+  },
+  {
+   "name": "r17b_forest_drift",
+   "ops": [
+    {
+     "op": "tod",
+     "h": 10
+    },
+    {
+     "op": "cam",
+     "keys": [
+      {
+       "p": [
+        223.92,
+        3,
+        -756.65
+       ],
+       "l": [
+        208.94,
+        2,
+        -790.12
+       ]
+      }
+     ],
+     "fov": [
+      72,
+      72
+     ]
+    },
+    {
+     "op": "settle",
+     "max": 700,
+     "extra": 50
+    },
+    {
+     "op": "rec"
+    },
+    {
+     "op": "cam",
+     "dur": 12,
+     "keys": [
+      {
+       "p": [
+        223.92,
+        3,
+        -756.65
+       ],
+       "l": [
+        208.94,
+        2,
+        -790.12
+       ]
+      },
+      {
+       "p": [
+        184.55,
+        3,
+        -816.35
+       ],
+       "l": [
+        140.57,
+        2,
+        -870.85
+       ]
+      }
+     ],
+     "ease": "linear",
+     "fov": [
+      72,
+      72
+     ]
+    },
+    {
+     "op": "end"
+    }
+   ]
+  }
+ ]
+}

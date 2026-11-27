@@ -67,11 +67,18 @@ See `docs/WORLD_TECH.md` for the research and design. In short:
   wind waves); per-settlement streaming of buildings/walls/props; animals (`AnimalManager`: wander, graze, deer bolt;
   the models are unrigged, so the gait is a vertex shader); sky with day/night cycle.
 - People (`scripts/npc/`): 18 Meshy-rigged townsfolk, countrywomen, gentry and officers share one clip set
-  (`HumanAnims`). Library clips are retargeted per rig at load, corrected for each model's rest pose. The walk is
-  Meshy's standard walk as it comes. The run keeps the clip's legs but limits its forward pitch to 10 degrees and
+  (`HumanAnims`). Library clips are retargeted per rig at load, corrected for each model's rest pose. On top of the
+  library set there are 34 clips generated with NVIDIA Kimodo (`assets/iv/anims/kimodo_*.glb`, made by
+  `tools/kimodo`): the player stands, walks, jogs, runs and sprints on them, leaps in a running stride and has a
+  landing after a jump on the spot; townsfolk use
+  the Kimodo walk for half of them, four more ways of standing about (relaxed, hands on hips, arms folded, glancing
+  round) and two more ways of talking. The rest (starts, stops, turns, sitting, leaning,
+  sweeping, carrying) are registered but not used yet. The library walk is Meshy's standard walk as it comes. The run keeps the clip's legs but limits its forward pitch to 10 degrees and
   drives the arms from the opposite thigh, because the clip was made on a child-proportioned figure. Each gait clip's
-  ground speed is measured from its planted feet and playback is matched to it (walk 1.15 m/s, run 3.1 m/s at rate
-  1; the player jogs at 4.0 and sprints at 6.0 m/s). Standing idle and the riding seat are posed per skeleton from
+  ground speed is measured from its planted feet and playback is matched to it (Kimodo walk 1.16, jog 1.9, run 4.3,
+  fast sprint 5.2 m/s at rate 1; the player walks at 1.4, jogs at 4.0 and sprints at 6.0 m/s, so those play at
+  1.2x, 0.94x and 1.15x). A model keeps its own size in every clip: clip scale tracks and
+  limb position tracks are dropped, hip travel is converted to the model's size, and each clip is stood on the ground. Standing idle and the riding seat are posed per skeleton from
   limb directions instead of clips. `tools/dev/anim_check.tscn` lines the models up playing any clip beside the rig
   it was made on. They wander waypoint graphs, talk when you press E (lines are of the 1740s:
   turnpikes, recruiting sergeants, potatoes, coffee on the quay); field hands walk the balks; road travellers and
@@ -99,7 +106,7 @@ standing crops that move in the wind.
 ## Looking at a spot without walking there
 Arguments after `--` on the command line (see `_apply_dev_args` in `scripts/world/world_root.gd`):
 `--tod=17` freezes the clock, `--at=x,z,yaw` moves the start, `--cam=x,h,z,tx,th,tz` (repeatable; N steps through
-them) puts the free camera somewhere, `--hud=0` hides the HUD, `--bench` uncaps the frame rate,
+them) puts the free camera somewhere, `--hud=0` hides the HUD, `--bench` uncaps the frame rate, `--nosave` neither loads nor writes the save (test runs),
 `--perflog=/path.txt` writes the 4-second performance line to a file. `tools/dev/asset_probe.gd` measures any model
 that `world/asset_bounds.json` does not know yet and saves two views of it.
 

@@ -14,7 +14,8 @@ var _cam_init: bool = false
 
 func _ready() -> void:
 	super._ready()
-	# matched to the run clip: its feet cover ~3.1 m/s at rate 1, so a jog plays it at 1.27x and a sprint at 1.6x
+	# matched to the clips: the run clip covers ~4.2 m/s and the fast sprint ~5.2 m/s at rate 1, so the jog plays
+	# at about 0.95x and the sprint at about 1.15x
 	walk_speed = 4.0
 	sprint_speed = 6.0
 	floor_max_angle = deg_to_rad(48.0)

@@ -67,7 +67,7 @@ func _ready() -> void:
 		var inst := ps.instantiate() as Node3D
 		inst.position.x = (k + 1 - (count - 1) * 0.5) * SPACING
 		add_child(inst)
-		_players.append(HumanAnims.attach(inst, path))
+		_players.append(HumanAnims.attach(inst, path, _clips))
 		var tag := Label3D.new()
 		tag.text = _models[k]
 		tag.font_size = 40
