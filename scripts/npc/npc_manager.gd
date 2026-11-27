@@ -225,7 +225,7 @@ func _manage_travellers(pp: Vector3) -> void:
 		v.road_dir = 1 if _rng.randf() < 0.5 else -1
 		v.place_at(Vector2(p[0] + off, p[2]), 0.0)
 		v.state = Villager.State.WALK
-		v._play("walk")
+		v._play(v.walk_anim)
 		_travellers.append(v)
 		return
 

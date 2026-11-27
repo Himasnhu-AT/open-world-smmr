@@ -1,0 +1,258 @@
+{
+ "shots": [
+  {
+   "name": "thumb_gallop",
+   "ops": [
+    {
+     "op": "scale3d",
+     "v": 1
+    },
+    {
+     "op": "tod",
+     "h": 17.2
+    },
+    {
+     "op": "place",
+     "x": -50.91,
+     "z": 413.26,
+     "face": [
+      -43.21,
+      425.58
+     ],
+     "pitch": -11
+    },
+    {
+     "op": "mount"
+    },
+    {
+     "op": "settle",
+     "max": 700,
+     "extra": 60
+    },
+    {
+     "op": "move",
+     "gait": "gallop",
+     "dur": 3.2,
+     "keep": true,
+     "path": [
+      [
+       -50.91,
+       413.26
+      ],
+      [
+       -48.03,
+       417.03
+      ],
+      [
+       -45.25,
+       421.6
+      ],
+      [
+       -41.42,
+       429.16
+      ],
+      [
+       -38.64,
+       434.73
+      ],
+      [
+       -36.1,
+       439.79
+      ],
+      [
+       -33.12,
+       445.17
+      ],
+      [
+       -29.73,
+       449.91
+      ],
+      [
+       -26.25,
+       453.53
+      ],
+      [
+       -20.73,
+       457.38
+      ],
+      [
+       -13.57,
+       461.21
+      ],
+      [
+       -10.03,
+       462.98
+      ],
+      [
+       -4.68,
+       465.65
+      ],
+      [
+       0.69,
+       468.3
+      ],
+      [
+       6.41,
+       470.79
+      ],
+      [
+       12.69,
+       472.19
+      ],
+      [
+       15.87,
+       472.69
+      ],
+      [
+       24.02,
+       476.23
+      ],
+      [
+       26.84,
+       477.86
+      ],
+      [
+       31.12,
+       481.7
+      ],
+      [
+       34.59,
+       489.43
+      ],
+      [
+       35.66,
+       492.52
+      ],
+      [
+       38.94,
+       498.13
+      ],
+      [
+       42.32,
+       502.45
+      ],
+      [
+       43.72,
+       504.24
+      ]
+     ]
+    },
+    {
+     "op": "cine",
+     "bg": true,
+     "dur": 4,
+     "from": [
+      -2.6,
+      1.2,
+      4.2
+     ],
+     "look": [
+      0.3,
+      1.6,
+      7
+     ],
+     "fov": [
+      48,
+      48
+     ],
+     "hold": true
+    },
+    {
+     "op": "wait",
+     "s": 0.3
+    },
+    {
+     "op": "still",
+     "file": "/Users/himanshu/codes/game/gtm/footage/v2-ironvale/thumb_gallop_city_walls_low_sun.png"
+    },
+    {
+     "op": "wait",
+     "s": 0.22
+    },
+    {
+     "op": "still",
+     "file": "/Users/himanshu/codes/game/gtm/footage/v2-ironvale/thumb_gallop_city_walls_low_sun_b.png"
+    },
+    {
+     "op": "release",
+     "action": "move_forward"
+    },
+    {
+     "op": "release",
+     "action": "sprint"
+    },
+    {
+     "op": "cine_off"
+    },
+    {
+     "op": "info"
+    }
+   ]
+  },
+  {
+   "name": "thumb_air",
+   "ops": [
+    {
+     "op": "tod",
+     "h": 17.3
+    },
+    {
+     "op": "cam",
+     "keys": [
+      {
+       "p": [
+        280,
+        240,
+        1150
+       ],
+       "l": [
+        140,
+        0,
+        650
+       ]
+      }
+     ]
+    },
+    {
+     "op": "settle",
+     "max": 700,
+     "extra": 60
+    },
+    {
+     "op": "still",
+     "file": "/Users/himanshu/codes/game/gtm/footage/v2-ironvale/thumb_harbour_city_from_air_golden_hour.png"
+    },
+    {
+     "op": "tod",
+     "h": 9
+    },
+    {
+     "op": "cam",
+     "keys": [
+      {
+       "p": [
+        60,
+        330,
+        150
+       ],
+       "l": [
+        160,
+        0,
+        760
+       ]
+      }
+     ]
+    },
+    {
+     "op": "settle",
+     "max": 700,
+     "extra": 60
+    },
+    {
+     "op": "still",
+     "file": "/Users/himanshu/codes/game/gtm/footage/v2-ironvale/thumb_harbour_city_and_bay_morning.png"
+    }
+   ]
+  }
+ ]
+}

@@ -174,3 +174,6 @@ textures, high-quality compression) because it is seen up close on the city squa
 | audio/ui_coin.wav | SFX: single light coin pickup, soft... | 133f5b64-7191-4925-96a4-efc826bbf490 | free |
 | audio/ui_quest_done.wav | SFX: Short warm quest-complete chim... | 0c615fe8-f543-5a52-9ebe-9a6e0914ecfa | free |
 | audio/ui_quest_new.wav | SFX: quest accept sound like skyrim... | 228b2bd6-930d-5f44-ac72-d5adf9bf34ec | free |
+
+## Animation clips generated locally
+- `anims/kimodo_*.glb` (34 clips) — generated with NVIDIA Kimodo SOMA-RP v1.1 (NVIDIA Open Model License, commercial use permitted) via kimodo.cpp; retargeted to the Meshy rig. Prompts, seeds and cut settings: `tools/kimodo/clips.json`.

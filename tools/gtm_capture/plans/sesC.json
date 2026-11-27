@@ -1,0 +1,71 @@
+{
+ "scene": "res://scenes/main.tscn",
+ "boot_frames": 240,
+ "shots": [
+  {
+   "name": "r02_template_robot",
+   "ops": [
+    {
+     "op": "rec"
+    },
+    {
+     "op": "tmpl_move",
+     "dur": 3,
+     "yaw_rate": 0,
+     "forward": false
+    },
+    {
+     "op": "tmpl_move",
+     "dur": 7,
+     "yaw_rate": -8
+    },
+    {
+     "op": "tmpl_move",
+     "dur": 3,
+     "yaw_rate": 20,
+     "forward": false
+    },
+    {
+     "op": "end"
+    }
+   ]
+  },
+  {
+   "name": "r06_template_scene_orbit",
+   "ops": [
+    {
+     "op": "nset",
+     "node": "HUD",
+     "prop": "visible",
+     "value": false
+    },
+    {
+     "op": "wait",
+     "s": 0.5
+    },
+    {
+     "op": "rec"
+    },
+    {
+     "op": "tmpl_move",
+     "dur": 9,
+     "yaw_rate": 24,
+     "forward": false,
+     "pitch": [
+      -14,
+      -22
+     ]
+    },
+    {
+     "op": "tmpl_move",
+     "dur": 8,
+     "yaw_rate": 10,
+     "sprint": true
+    },
+    {
+     "op": "end"
+    }
+   ]
+  }
+ ]
+}

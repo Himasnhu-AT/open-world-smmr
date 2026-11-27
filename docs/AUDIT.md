@@ -36,6 +36,25 @@ Method: the game was driven in an offscreen test instance with scripted input an
 - Audio: all six ambience players playing with volumes following their targets; music playing. Not listened to.
 - Night: stars, moonlit square, warm lantern light on facades; lights on vs off measured the same frame rate.
 
+## Fixed after the first play (2026-11-24)
+- **The character grew and shrank when starting, walking and stopping.** The library walk clip scales its figure by
+  1.18 and carries its own limb lengths; idle and run do not, so every blend through the walk changed the body's size.
+  Measured head height before: 158 cm standing, 179-184 cm walking, 151-182 cm through a start and stop. After:
+  158 cm standing, 155-160 cm walking, 157-159 cm through a stop. The same fix applies to every townsperson.
+- Test runs now use `--nosave`, so they can no longer leave a save behind for the player.
+- **Kimodo clips wired (13 of 34).** Player: walk, jog and sprint in the blend space, each owning a band of speeds
+  (Alt walk rests on the walk clip at rate 1.2, the jog and sprint on the sprint clip at 1.4 and 1.6), and a landing
+  one-shot after a jump on the spot (seen active for about 0.8 s after touchdown). Townsfolk: 34 of 55 near Hernsberg
+  were set to the Kimodo walk; two extra talk clips are picked at random (not yet watched in the game).
+  A second batch added four upright idles: the player stands on the relaxed one, townsfolk pick among it, hands on
+  hips, arms folded, a glance round and the posed idle each time they stop (seen in use around Hernsberg).
+  A third batch added a run (4.3 m/s) and a fast sprint (5.2 m/s), made from the sprint by a mild stride stretch
+  and a contact-time warp, and a running-stride airborne loop: the jog now plays at 0.94x and the sprint at 1.15x
+  (before: 1.4x and a capped 1.6x with foot slide), and a jump at speed blends from the posed frame to the leap.
+  Left out on purpose: the first idle (head bowed), sweep and hammer (read as bowing without a tool), sitting and leaning
+  (need seats and walls placed), starts, stops and turns (2 s clips that would take control from the player), riding
+  (the posed seat fits the saddle better).
+
 ## Not verified / known limits
 - The villager head turn was confirmed by its weight reaching 1.0 near the player, not by a close-up image.
 - Sound levels and the choice of clips need a human ear.

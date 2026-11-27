@@ -57,6 +57,10 @@ var _rng := RandomNumberGenerator.new()
 var _ready_to_play: bool = false
 
 
+## False in test runs (--nosave): nothing is written to user://, so a test can never change the player's save.
+var persist: bool = true
+
+
 func _enter_tree() -> void:
 	instance = self
 
@@ -259,7 +263,7 @@ func build_save() -> Dictionary:
 
 func save_game() -> bool:
 	_autosave_t = 0.0
-	if not _ready_to_play or player == null:
+	if not persist or not _ready_to_play or player == null:
 		return false
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -340,6 +344,8 @@ func load_settings() -> void:
 
 
 func save_settings() -> void:
+	if not persist:
+		return
 	var cfg := ConfigFile.new()
 	for key in settings.keys():
 		cfg.set_value("settings", key, settings[key])
